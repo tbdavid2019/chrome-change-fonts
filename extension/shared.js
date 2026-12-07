@@ -662,14 +662,21 @@
 
   function normalizeSlotResult(raw) {
     if (!raw || typeof raw !== 'object') return null;
-    if (typeof raw.bold !== 'boolean' && typeof raw.italic !== 'boolean' && typeof raw.boldItalic !== 'boolean') {
+    if (typeof raw.regular !== 'boolean' &&
+        typeof raw.bold !== 'boolean' &&
+        typeof raw.italic !== 'boolean' &&
+        typeof raw.boldItalic !== 'boolean') {
       return null;
     }
-    return {
+    var normalized = {
       bold: Boolean(raw.bold),
       italic: Boolean(raw.italic),
       boldItalic: Boolean(raw.boldItalic),
     };
+    if (typeof raw.regular === 'boolean') {
+      normalized.regular = raw.regular;
+    }
+    return normalized;
   }
 
   function resolveProbeRuntimeApi(optionsOrRuntime) {
@@ -800,14 +807,16 @@
       }
       var candidates = buildLocalFontCandidates(displayName, fontId);
       return Promise.all([
+        probeSlotFontFace(candidates.regular, { weight: 'normal', style: 'normal' }),
         probeSlotFontFace(candidates.bold, { weight: '700', style: 'normal' }),
         probeSlotFontFace(candidates.italic, { weight: 'normal', style: 'italic' }),
         probeSlotFontFace(candidates.boldItalic, { weight: '700', style: 'italic' }),
       ]).then(function (results) {
         var slots = {
-          bold: Boolean(results[0]),
-          italic: Boolean(results[1]),
-          boldItalic: Boolean(results[2]),
+          regular: Boolean(results[0]),
+          bold: Boolean(results[1]),
+          italic: Boolean(results[2]),
+          boldItalic: Boolean(results[3]),
         };
         saveSlotToCallerCache(slots);
         if (runtimeApi) {
@@ -906,17 +915,34 @@
     }
   }
 
-  function getFontStack(mode, basicFont, advancedConfig, cjkFamily, latinFamily) {
+  function getFontStack(mode, basicFont, advancedConfig, cjkFamily, latinFamily, slotOptions) {
     var normalizedMode = normalizeFontMode(mode);
     if (normalizedMode === FONT_MODE_ADVANCED) {
       var cfg = createAdvancedFontConfig(advancedConfig);
+      var slots = slotOptions && typeof slotOptions === 'object' ? slotOptions : {};
+      var cjkSlots = slots.cjkSlots || null;
+      var latinSlots = slots.latinSlots || null;
+      var hasCjk = Boolean(cfg.cjkFont || cfg.cjkFontId);
+      var hasLatin = Boolean(cfg.latinFont || cfg.latinFontId);
+      var cloudLatin = hasLatin ? resolveCloudGoogleFont(cfg.latinFont, cfg.latinFontId) : null;
       var stack = [];
-      if (cfg.cjkFont || cfg.cjkFontId) {
+      if (hasCjk) {
         pushFontFamily(stack, cjkFamily || CJK_FONT_FAMILY);
       }
-      if (cfg.latinFont || cfg.latinFontId) {
-        var cloudLatin = resolveCloudGoogleFont(cfg.latinFont, cfg.latinFontId);
+      if (hasLatin) {
         pushFontFamily(stack, cloudLatin ? cloudLatin.family : (latinFamily || LATIN_FONT_FAMILY));
+      }
+      if (hasLatin && !cloudLatin && latinSlots && latinSlots.regular === false) {
+        pushFontFamily(stack, cfg.latinFont);
+        if (cfg.latinFontId && cfg.latinFontId.toLowerCase().indexOf(CLOUD_GOOGLE_FONT_PREFIX) !== 0) {
+          pushFontFamily(stack, cfg.latinFontId);
+        }
+      }
+      if (hasCjk && (hasLatin || (cjkSlots && cjkSlots.regular === false))) {
+        pushFontFamily(stack, cfg.cjkFont);
+        if (cfg.cjkFontId && cfg.cjkFontId.toLowerCase().indexOf(CLOUD_GOOGLE_FONT_PREFIX) !== 0) {
+          pushFontFamily(stack, cfg.cjkFontId);
+        }
       }
       stack.push(FALLBACK_STACK);
       return stack.join(', ');

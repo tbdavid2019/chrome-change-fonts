@@ -17,7 +17,12 @@ Website Font Changer 333 是一個用來替換網頁字體的 Chrome/Brave 擴�
 
 ## 版本
 
-目前版本：`2.2.2`
+目前版本：`2.2.3`
+
+`2.2.3` 修正項目：
+
+- **修復「CJK / 英數分開」模式下部分本機中文字體未生效的問題**：
+  - 針對內部 PostScript / Full Name 與字型家族名稱（Family Name）不同的自訂／改名中文字體，為 `getFontStack()` 補齊本機字型家族名稱後備機制，並於 `probeLocalFontSlots()` 新增 `regular` 探測與背景快取，確保網頁與彈窗即時預覽區皆能正確套用中文字體而不影響英數分流。
 
 `2.2.2` 更新項目：
 

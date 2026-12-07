@@ -112,6 +112,9 @@
               italic: foundSlots.italic,
               boldItalic: foundSlots.boldItalic,
             };
+            if (typeof foundSlots.regular === 'boolean') {
+              cachedSlots.regular = foundSlots.regular;
+            }
           }
         }
         if (typeof sendResponse === 'function') {
@@ -124,11 +127,15 @@
         if (!isSenderIncognito &&
             typeof request.key === 'string' && request.key && request.key.length <= 1024 &&
             request.slots && typeof request.slots === 'object') {
-          var sanitizedSlots = Object.freeze({
+          var sanitized = {
             bold: Boolean(request.slots.bold),
             italic: Boolean(request.slots.italic),
             boldItalic: Boolean(request.slots.boldItalic),
-          });
+          };
+          if (typeof request.slots.regular === 'boolean') {
+            sanitized.regular = request.slots.regular;
+          }
+          var sanitizedSlots = Object.freeze(sanitized);
           if (fontSlotsCache.has(request.key)) {
             fontSlotsCache.delete(request.key);
           } else if (fontSlotsCache.size >= MAX_FONT_SLOTS_CACHE) {

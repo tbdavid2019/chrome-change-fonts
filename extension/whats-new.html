@@ -407,7 +407,7 @@
       <div class="brand-group">
         <span class="brand-badge" aria-hidden="true">333</span>
         <h1>改字體 333 · 更新說明與使用指引 / What's New &amp; Guide</h1>
-        <span class="version-badge" id="versionBadge">v2.2.2</span>
+        <span class="version-badge" id="versionBadge">v2.2.3</span>
       </div>
       <div class="header-actions">
         <button type="button" class="pill-btn is-primary" id="openOptionsBtn">網站規則 / Site Rules</button>
@@ -438,8 +438,9 @@
 
         <div class="feature-grid">
           <article class="info-box">
-            <h3>✨ v2.2.2 更新重點（雲端字體字重調整與雙層級保護）</h3>
+            <h3>✨ v2.2.3 更新重點（CJK 分流相容性修復與雲端字體字重調整）</h3>
             <ul>
+              <li><strong>修復「CJK / 英數分開」模式下的自訂／改名中文字體套用問題</strong>：修正部分本機中文字體（內部 PostScript 名稱與顯示家族名稱不同時）因 <code>@font-face local()</code> 無法比對而退回系統預設字體的問題，現在在網頁與即時預覽區皆可正常生效。</li>
               <li><strong>新增「雲端字重」微調選單</strong>：選用 Google Fonts 雲端字體（單一字體或分流模式非 CJK 皆適用）時，可自由選擇 <code>跟隨網頁預設</code>、<code>300 細體</code>、<code>400 標準</code>、<code>500 中等</code>、<code>600 半粗</code> 或 <code>700 粗體</code>，即時預覽區與目標網頁同步套用；選用本機字體時會安全停用。</li>
               <li><strong>完整支援清單與智慧層級保護</strong>：前 8 款等寬程式與高易讀字體完整支援 <code>300–700</code>（<code>Atkinson Hyperlegible</code> 與 <code>Anonymous Pro</code> 提供 <code>400 / 700</code>）；只調整內文基準字重，<strong>保留 <code>h1–h6</code> 標題、<code>strong</code>、<code>b</code>、<code>th</code> 粗體層級與圖示字體</strong>。</li>
               <li><strong>內建 10 款置頂雲端字體（免裝字體・按需載入）</strong>：<code>cloud</code> 分組位於選單最上方，支援按需載入（<code>referrerpolicy="no-referrer"</code>）與「網站規則管理頁」單站字重記憶。</li>
@@ -482,8 +483,9 @@
 
         <div class="feature-grid">
           <article class="info-box">
-            <h3>✨ What's New in v2.2.2</h3>
+            <h3>✨ What's New in v2.2.3</h3>
             <ul>
+              <li><strong>Fixed CJK / Latin Split Fallback for Custom System Fonts</strong>: Resolved an issue where local CJK fonts whose internal PostScript/Full Name differs from their CSS Family Name failed to match via <code>@font-face local()</code> and silently fell back to the system default font; both web pages and the popup live preview now render them reliably.</li>
               <li><strong>Cloud Font Weight Control</strong>: When a Cloud Google Font is active (in either <em>Single font</em> or <em>CJK / Latin split → Non-CJK</em>), adjust body text weight between <code>Auto</code>, <code>300 Light</code>, <code>400 Regular</code>, <code>500 Medium</code>, <code>600 SemiBold</code>, and <code>700 Bold</code>, with live preview in the popup. Automatically disabled for local system fonts.</li>
               <li><strong>Hierarchy &amp; Compatibility Preserved</strong>: 8 curated monospace cloud fonts support full <code>300–700</code> (while <code>Atkinson Hyperlegible</code> &amp; <code>Anonymous Pro</code> enable <code>400 / 700</code>). Only base body weight is adjusted—<strong><code>h1–h6</code> headings, <code>strong</code>, <code>b</code>, <code>th</code>, and icon fonts keep their visual hierarchy</strong>.</li>
               <li><strong>10 Curated Cloud Fonts Listed at the Top</strong>: Instant Google Fonts loading with <code>referrerpolicy="no-referrer"</code>, zero extra permissions, and per-site weight overrides in <em>Site list</em>.</li>

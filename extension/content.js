@@ -321,12 +321,23 @@
 
     var effective = getEffectiveFontSettings();
     var parts = [];
+    var cfg = effective.advancedFontConfig;
+    var isCloudLatin = effective.fontMode === SHARED.FONT_MODE_ADVANCED &&
+      Boolean(SHARED.resolveCloudGoogleFont(cfg.latinFont, cfg.latinFontId));
     var fontStack = SHARED.getFontStack(
       effective.fontMode,
       effective.selectedFont,
-      effective.advancedFontConfig,
+      cfg,
       SHARED.CJK_FONT_FAMILY,
-      SHARED.LATIN_FONT_FAMILY
+      SHARED.LATIN_FONT_FAMILY,
+      effective.fontMode === SHARED.FONT_MODE_ADVANCED
+        ? {
+            cjkSlots: cfg.cjkFont || cfg.cjkFontId ? getSlotSnapshot(cfg.cjkFont, cfg.cjkFontId) : null,
+            latinSlots: !isCloudLatin && (cfg.latinFont || cfg.latinFontId)
+              ? getSlotSnapshot(cfg.latinFont, cfg.latinFontId)
+              : null,
+          }
+        : null
     );
 
     var excludeSuffix =

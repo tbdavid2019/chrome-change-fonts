@@ -1,5 +1,13 @@
 # Changelog
 
+## 2.2.3 - 2026-12-07
+
+- **Fix CJK / Non-CJK split mode for system fonts whose PostScript / Full Name differs from Family Name (`extension/shared.js`, `extension/content.js`, `extension/popup.js`, `extension/background.js`)**:
+  - Added `regular` slot availability probing to `probeLocalFontSlots` (and preserved optional `regular` boolean in `normalizeSlotResult` and `background.js` volatile slot cache) so the extension detects when `@font-face { src: local(...) }` cannot resolve a local font's PostScript/Full Name (e.g., renamed/repacked CJK fonts such as `888zen禪` whose internal PostScript name is `KurewaGothicCjkTc-Regular`).
+  - Updated `getFontStack` to append the real CSS family-name fallback for CJK fonts after the Non-CJK font whenever both CJK and Non-CJK are configured (instant first-paint fallback without stealing Latin glyphs), and for CJK-only / local-Latin-only configurations when `regular` probing confirms `local()` missed.
+  - Updated `extension/content.js` (`buildRulesCss`) and `extension/popup.js` (`renderPreviewStyles` / `updatePreviewStyleNodeOnly`) to pass probed slot metadata into `getFontStack` and refresh the live preview font stack once probing resolves.
+  - Updated and expanded unit tests in `tests/shared.test.js`.
+
 ## 2.2.2 - 2026-11-25
 
 - **Cloud Google Fonts Weight Control (`extension/shared.js`, `extension/content.js`, `extension/popup.html`, `extension/popup.js`, `extension/options.html`, `extension/options.js`)**:

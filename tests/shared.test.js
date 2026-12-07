@@ -114,11 +114,11 @@ test('probeLocalFontSlots caches resolved slots per context and handles rejectio
   try {
     const cache = new Map();
     const first = await shared.probeLocalFontSlots('Arial', 'Arial', cache);
-    assert.deepEqual(first, { bold: true, italic: false, boldItalic: false });
-    assert.equal(calls, 3);
+    assert.deepEqual(first, { regular: false, bold: true, italic: false, boldItalic: false });
+    assert.equal(calls, 4);
     const second = await shared.probeLocalFontSlots('Arial', 'Arial', cache);
-    assert.deepEqual(second, { bold: true, italic: false, boldItalic: false });
-    assert.equal(calls, 3);
+    assert.deepEqual(second, { regular: false, bold: true, italic: false, boldItalic: false });
+    assert.equal(calls, 4);
   } finally {
     globalThis.FontFace = originalFontFace;
   }
@@ -287,27 +287,27 @@ test('probeLocalFontSlots deduplicates concurrent in-flight probes per (cacheMap
     const cacheA = new Map();
     const cacheB = new Map();
 
-    // Two concurrent probes on the same (cacheA, key) share 1 set of 3 FontFace loads.
+    // Two concurrent probes on the same (cacheA, key) share 1 set of 4 FontFace loads.
     const p1 = shared.probeLocalFontSlots('Inter', 'Inter', cacheA, { useRuntimeCache: false });
     const p2 = shared.probeLocalFontSlots('Inter', 'Inter', cacheA, { useRuntimeCache: false });
     assert.equal(p1, p2);
-    assert.equal(loadCalls, 3);
+    assert.equal(loadCalls, 4);
 
     // A concurrent probe on a different cacheMap runs independently.
     const p3 = shared.probeLocalFontSlots('Inter', 'Inter', cacheB, { useRuntimeCache: false });
     assert.notEqual(p1, p3);
-    assert.equal(loadCalls, 6);
+    assert.equal(loadCalls, 8);
 
     resolveLoads();
     const [r1, r2, r3] = await Promise.all([p1, p2, p3]);
-    assert.deepEqual(r1, { bold: false, italic: true, boldItalic: false });
+    assert.deepEqual(r1, { regular: false, bold: false, italic: true, boldItalic: false });
     assert.deepEqual(r2, r1);
     assert.deepEqual(r3, r1);
 
     // Subsequent call hits cacheA immediately with zero additional loads.
     const r4 = await shared.probeLocalFontSlots('Inter', 'Inter', cacheA, { useRuntimeCache: false });
     assert.deepEqual(r4, r1);
-    assert.equal(loadCalls, 6);
+    assert.equal(loadCalls, 8);
   } finally {
     globalThis.FontFace = originalFontFace;
   }
@@ -361,14 +361,14 @@ test('probeLocalFontSlots reads/populates runtime background cache and falls bac
     };
     const missCache = new Map();
     const missRes = await shared.probeLocalFontSlots('Arial', 'Arial', missCache, missRuntime);
-    assert.deepEqual(missRes, { bold: true, italic: false, boldItalic: false });
-    assert.equal(fontFaceCalls, 3);
+    assert.deepEqual(missRes, { regular: false, bold: true, italic: false, boldItalic: false });
+    assert.equal(fontFaceCalls, 4);
     assert.deepEqual(missMessages, [
       { action: shared.MSG_ACTIONS.GET_CACHED_FONT_SLOTS, key: 'Arial\0Arial' },
       {
         action: shared.MSG_ACTIONS.SET_CACHED_FONT_SLOTS,
         key: 'Arial\0Arial',
-        slots: { bold: true, italic: false, boldItalic: false },
+        slots: { regular: false, bold: true, italic: false, boldItalic: false },
       },
     ]);
 
@@ -380,8 +380,8 @@ test('probeLocalFontSlots reads/populates runtime background cache and falls bac
     };
     const errCache = new Map();
     const errRes = await shared.probeLocalFontSlots('Georgia', 'Georgia', errCache, errRuntime);
-    assert.deepEqual(errRes, { bold: true, italic: false, boldItalic: false });
-    assert.equal(fontFaceCalls, 6);
+    assert.deepEqual(errRes, { regular: false, bold: true, italic: false, boldItalic: false });
+    assert.equal(fontFaceCalls, 8);
   } finally {
     globalThis.FontFace = originalFontFace;
   }
@@ -422,4 +422,54 @@ test('CLOUD_GOOGLE_FONTS catalog and getFontStack handle cloud fonts and explici
   assert.equal(shared.resolveEffectiveCloudFontWeight(anon, '500'), '400');
   assert.equal(shared.resolveEffectiveCloudFontWeight(anon, '600'), '700');
   assert.equal(shared.resolveEffectiveCloudFontWeight(null, '700'), 'auto');
+});
+
+test('getFontStack appends family-name fallback when local @font-face cannot match PostScript name', () => {
+  // 1. CJK + Cloud Latin always appends CJK family name after Cloud Latin for instant fallback.
+  const cjkAndCloud = shared.getFontStack(
+    shared.FONT_MODE_ADVANCED,
+    '',
+    { cjkFont: '888zen禪', cjkFontId: '888zen禪', latinFont: 'JetBrains Mono', latinFontId: 'gf:jetbrains-mono' },
+    shared.CJK_FONT_FAMILY,
+    shared.LATIN_FONT_FAMILY
+  );
+  assert.match(cjkAndCloud, /^"FontChangerCjk", "JetBrains Mono", "888zen禪", /);
+
+  // 2. CJK-only keeps system Latin when local() regular succeeded, but falls back to family name when regular failed.
+  const cjkOnlyOk = shared.getFontStack(
+    shared.FONT_MODE_ADVANCED,
+    '',
+    { cjkFont: 'PingFang TC', cjkFontId: 'PingFang TC', latinFont: '', latinFontId: '' },
+    shared.CJK_FONT_FAMILY,
+    shared.LATIN_FONT_FAMILY,
+    { cjkSlots: { regular: true, bold: false, italic: false, boldItalic: false } }
+  );
+  assert.equal(cjkOnlyOk, `"FontChangerCjk", ${shared.FALLBACK_STACK}`);
+
+  const cjkOnlyMissed = shared.getFontStack(
+    shared.FONT_MODE_ADVANCED,
+    '',
+    { cjkFont: '888zen禪', cjkFontId: '888zen禪', latinFont: '', latinFontId: '' },
+    shared.CJK_FONT_FAMILY,
+    shared.LATIN_FONT_FAMILY,
+    { cjkSlots: { regular: false, bold: false, italic: false, boldItalic: false } }
+  );
+  assert.equal(cjkOnlyMissed, `"FontChangerCjk", "888zen禪", ${shared.FALLBACK_STACK}`);
+
+  // 3. Local CJK + Local Latin puts missed Latin family fallback before CJK family fallback.
+  const bothMissed = shared.getFontStack(
+    shared.FONT_MODE_ADVANCED,
+    '',
+    { cjkFont: '888zen禪', cjkFontId: '888zen禪', latinFont: 'Custom Latin', latinFontId: 'Custom Latin' },
+    shared.CJK_FONT_FAMILY,
+    shared.LATIN_FONT_FAMILY,
+    {
+      cjkSlots: { regular: false, bold: false, italic: false, boldItalic: false },
+      latinSlots: { regular: false, bold: false, italic: false, boldItalic: false },
+    }
+  );
+  assert.equal(
+    bothMissed,
+    `"FontChangerCjk", "FontChangerLatin", "Custom Latin", "888zen禪", ${shared.FALLBACK_STACK}`
+  );
 });

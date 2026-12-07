@@ -492,15 +492,31 @@
       doc.head.appendChild(link);
     }
 
+    function getPreviewSlotOptions(previewCfg) {
+      if (!previewCfg || previewCfg.fontMode !== shared.FONT_MODE_ADVANCED) return null;
+      var cfg = previewCfg.advancedFontConfig;
+      var isCloudLatin = Boolean(shared.resolveCloudGoogleFont(cfg.latinFont, cfg.latinFontId));
+      return {
+        cjkSlots: cfg.cjkFont || cfg.cjkFontId
+          ? previewSlotCache.get(String(cfg.cjkFont || '') + '\0' + String(cfg.cjkFontId || '')) || null
+          : null,
+        latinSlots: !isCloudLatin && (cfg.latinFont || cfg.latinFontId)
+          ? previewSlotCache.get(String(cfg.latinFont || '') + '\0' + String(cfg.latinFontId || '')) || null
+          : null,
+      };
+    }
+
     function renderPreviewStyles() {
       var previewCfg = getActiveEditConfig();
       syncPopupCloudFontLink(previewCfg);
+      var slotOptions = getPreviewSlotOptions(previewCfg);
       var stack = shared.getFontStack(
         previewCfg.fontMode,
         previewCfg.selectedFont,
         previewCfg.advancedFontConfig,
         shared.PREVIEW_CJK_FONT_FAMILY,
-        shared.PREVIEW_LATIN_FONT_FAMILY
+        shared.PREVIEW_LATIN_FONT_FAMILY,
+        slotOptions
       );
 
       var faceCss = '';
@@ -508,23 +524,21 @@
         var cfg = previewCfg.advancedFontConfig;
         var isCloudLatin = Boolean(shared.resolveCloudGoogleFont(cfg.latinFont, cfg.latinFontId));
         if (cfg.cjkFont || cfg.cjkFontId) {
-          var cjkSlots = previewSlotCache.get(String(cfg.cjkFont || '') + '\0' + String(cfg.cjkFontId || ''));
           faceCss += shared.buildRestrictedFontFaceSetCss(
             shared.PREVIEW_CJK_FONT_FAMILY,
             cfg.cjkFont,
             cfg.cjkFontId,
             shared.CJK_UNICODE_RANGE,
-            cjkSlots
+            slotOptions && slotOptions.cjkSlots
           );
         }
         if (!isCloudLatin && (cfg.latinFont || cfg.latinFontId)) {
-          var latinSlots = previewSlotCache.get(String(cfg.latinFont || '') + '\0' + String(cfg.latinFontId || ''));
           faceCss += shared.buildRestrictedFontFaceSetCss(
             shared.PREVIEW_LATIN_FONT_FAMILY,
             cfg.latinFont,
             cfg.latinFontId,
             shared.buildNonCjkUnicodeRange(shared.CJK_UNICODE_RANGE),
-            latinSlots
+            slotOptions && slotOptions.latinSlots
           );
         }
 
@@ -559,28 +573,37 @@
       if (previewCfg.fontMode !== shared.FONT_MODE_ADVANCED) return;
       var cfg = previewCfg.advancedFontConfig;
       var isCloudLatin = Boolean(shared.resolveCloudGoogleFont(cfg.latinFont, cfg.latinFontId));
+      var slotOptions = getPreviewSlotOptions(previewCfg);
       var faceCss = '';
       if (cfg.cjkFont || cfg.cjkFontId) {
-        var cjkSlots = previewSlotCache.get(String(cfg.cjkFont || '') + '\0' + String(cfg.cjkFontId || ''));
         faceCss += shared.buildRestrictedFontFaceSetCss(
           shared.PREVIEW_CJK_FONT_FAMILY,
           cfg.cjkFont,
           cfg.cjkFontId,
           shared.CJK_UNICODE_RANGE,
-          cjkSlots
+          slotOptions && slotOptions.cjkSlots
         );
       }
       if (!isCloudLatin && (cfg.latinFont || cfg.latinFontId)) {
-        var latinSlots = previewSlotCache.get(String(cfg.latinFont || '') + '\0' + String(cfg.latinFontId || ''));
         faceCss += shared.buildRestrictedFontFaceSetCss(
           shared.PREVIEW_LATIN_FONT_FAMILY,
           cfg.latinFont,
           cfg.latinFontId,
           shared.buildNonCjkUnicodeRange(shared.CJK_UNICODE_RANGE),
-          latinSlots
+          slotOptions && slotOptions.latinSlots
         );
       }
       previewStyle.textContent = faceCss;
+      if (ui.previewInput && ui.previewInput.style) {
+        ui.previewInput.style.fontFamily = shared.getFontStack(
+          previewCfg.fontMode,
+          previewCfg.selectedFont,
+          cfg,
+          shared.PREVIEW_CJK_FONT_FAMILY,
+          shared.PREVIEW_LATIN_FONT_FAMILY,
+          slotOptions
+        );
+      }
     }
 
     function renderAllUi() {

@@ -148,20 +148,25 @@ Website Font Changer 333 是一個用來替換網頁字體的 Chrome/Brave 擴�
 ## 技術細節
 
 - 使用 Chrome Extension Manifest V3（零額外權限，維持 `activeTab`、`storage`、`fontSettings`、`scripting`）
-- 透過 `chrome.fontSettings` 讀取系統字體清單
+- 透過 `chrome.fontSettings` 讀取系統字體清單，並內建 **19 款按需載入 Google Fonts 雲端字體**（10 款英數/等寬 + 9 款 CJK，`referrerpolicy="no-referrer"`）
 - 透過 `adoptedStyleSheets`（`CSSStyleSheet`）與 content script 將樣式注入目前頁面，並保護各類網頁圖示與偽元素字體
-- 使用 `chrome.storage.sync` 保存 `basic` / `advanced` 模式、各自字體設定與 `siteDisabled:<host>` 站點排除紀錄
-- 進階模式透過兩組 `unicode-range` 的 `@font-face` 分別限制 CJK（含中文、日文假名、韓文諺文）與非 CJK 字體，並透過執行期記憶體 `FontFace.load()` 探測本機粗／斜／粗斜字重
+- 使用 `chrome.storage.sync` 保存 `basic` / `advanced` 模式、`selectedFontId`、`cloudFontWeight`、介面語言、`siteDisabled:<host>` 排除紀錄與 `siteFont:<host>` 單站字體規則
+- 使用 `chrome.storage.local` 僅記錄更新指引版本標記（`whatsNewPendingVersion`、`whatsNewSeenVersion`）
+- 無痕分頁覆蓋由 `background.js` 嚴格驗證 sender 並僅保存於記憶體層 `chrome.storage.session`（休眠不遺失、關閉瀏覽器自動清除、絕不寫入硬碟）
+- 進階模式透過兩組 `unicode-range` 的 `@font-face` 分別限制 CJK（含中文、日文假名、韓文諺文）與非 CJK 字體；本機字體僅在 `local()` 探測確認 `regular === false` 時啟用家族名稱備援，兼顧相容性與雙向隔離
 - content script 已設定 `all_frames`、`match_about_blank`、`match_origin_as_fallback`，並結合 `location.ancestorOrigins` 實現跨網域 iframe 聯集停用
 
 ## 檔案結構
 
 - `extension/`：Chrome Web Store 發行／載入用純執行期目錄
   - `manifest.json`：擴充套件設定
-  - `shared.js`：彈窗與內容腳本共用之純函式與常量核心
-  - `popup.html`：彈窗介面
-  - `popup.js`：唯讀彈窗邏輯與字體選擇
-  - `content.js`：生命週期控制器、圖示保護、PiP 與字體注入邏輯
+  - `tokens.css`：共用深淺色設計 tokens、邊框對比與 `prefers-reduced-motion`
+  - `shared.js`：彈窗、背景服務與內容腳本共用的純函式、19 款雲端字體目錄與常數
+  - `background.js`：MV3 Service Worker（`OFF` 徽章、`storage.session` 無痕覆蓋、更新版本標記）
+  - `popup.html` / `popup.js`：彈窗介面、單站/全域切換、即時預覽與字體選擇
+  - `options.html` / `options.js`：網站規則管理頁（搜尋、新增、編輯、二次確認清空）
+  - `whats-new.html` / `whats-new.js`：雙語更新說明與 4 步驟快速指引
+  - `content.js`：生命週期控制器、圖示保護、雲端字體/字重注入、PiP 與 Shadow DOM
   - `images/`：擴充套件圖示
 - `tests/`：自動化單元測試與跨平台雙埠真實 Chrome 整合測試
 - `assets/`：非執行期圖示素材
@@ -176,8 +181,8 @@ Website Font Changer 333 是一個用來替換網頁字體的 Chrome/Brave 擴�
 
 自動化檢查與測試指令：
 
-- `node --check extension/shared.js extension/content.js extension/popup.js`
-- `node --test tests/shared.test.js tests/content.test.js tests/popup.test.js tests/font-rendering.test.js`（真實 Chrome 測試可使用 `FONT_CHANGER_CHROME` 指定執行檔路徑）
+- `for f in extension/*.js; do node --check "$f" || exit 1; done`
+- `node --test tests/*.test.js`（真實 Chrome 測試可使用 `FONT_CHANGER_CHROME` 指定執行檔路徑）
 
 ## 貢獻
 

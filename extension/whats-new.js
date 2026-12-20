@@ -4,14 +4,10 @@
   var SHARED = global.FontChangerShared || (typeof require === 'function' ? require('./shared.js') : null);
 
   function getBrowserLocale(navObj, chromeObj) {
-    var lang = '';
-    if (chromeObj && chromeObj.i18n && typeof chromeObj.i18n.getUILanguage === 'function') {
-      lang = chromeObj.i18n.getUILanguage() || '';
+    if (SHARED && typeof SHARED.getBrowserLocale === 'function') {
+      return SHARED.getBrowserLocale(navObj, chromeObj);
     }
-    if (!lang && navObj) {
-      lang = navObj.language || (navObj.languages && navObj.languages[0]) || '';
-    }
-    return /^zh(?:[-_](?:hant|tw|hk|mo))?\b/i.test(lang) ? 'zh-Hant' : 'en';
+    return 'en';
   }
 
   function initWhatsNew(deps) {
@@ -38,7 +34,7 @@
     var preferredLocale = getBrowserLocale(win && win.navigator, chromeApi);
 
     function applyVersionBadge() {
-      var version = '2.2.3';
+      var version = '';
       if (chromeApi && chromeApi.runtime && typeof chromeApi.runtime.getManifest === 'function') {
         try {
           var manifest = chromeApi.runtime.getManifest();
@@ -48,7 +44,8 @@
         } catch (_e) {}
       }
       if (ui.versionBadge) {
-        ui.versionBadge.textContent = 'v' + version;
+        ui.versionBadge.textContent = version ? 'v' + version : '';
+        ui.versionBadge.hidden = !version;
       }
     }
 
@@ -71,6 +68,9 @@
       if (ui.sectionEn) {
         ui.sectionEn.hidden = currentView === 'zh-Hant';
       }
+      if (doc.documentElement) {
+        doc.documentElement.lang = currentView === 'en' ? 'en' : 'zh-Hant';
+      }
       [ui.viewBothBtn, ui.viewZhBtn, ui.viewEnBtn].forEach(function (btn) {
         if (!btn) return;
         var btnMode = btn.getAttribute('data-lang-view');
@@ -89,11 +89,8 @@
 
     if (ui.openOptionsBtn) {
       ui.openOptionsBtn.addEventListener('click', function () {
-        if (chromeApi && chromeApi.runtime && typeof chromeApi.runtime.openOptionsPage === 'function') {
-          chromeApi.runtime.openOptionsPage();
-        } else if (chromeApi && chromeApi.tabs && typeof chromeApi.tabs.create === 'function' &&
-                   chromeApi.runtime && typeof chromeApi.runtime.getURL === 'function') {
-          chromeApi.tabs.create({ url: chromeApi.runtime.getURL('options.html') });
+        if (shared && typeof shared.openOptionsPage === 'function') {
+          shared.openOptionsPage(chromeApi);
         }
       });
     }
@@ -116,6 +113,10 @@
         return;
       }
       chromeApi.storage.sync.get([shared.STORAGE_KEYS.UI_LANGUAGE], function (items) {
+        if (chromeApi.runtime && chromeApi.runtime.lastError) {
+          resolve();
+          return;
+        }
         var lang = items && items[shared.STORAGE_KEYS.UI_LANGUAGE];
         if (lang === 'zh-Hant' || lang === 'en') {
           preferredLocale = lang;

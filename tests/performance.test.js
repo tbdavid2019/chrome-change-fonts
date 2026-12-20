@@ -573,7 +573,8 @@ test('6. <pre><code> token storm and pure digits avoid measureText while ligatur
   for (let i = 0; i < 600; i += 1) {
     env.controller().classifyElement(wordSpans[i], doc, true);
   }
-  assert.equal(measureTextCalls, 1200);
+  // 1200 raw/ZWNJ measurements + 1 cached ZWNJ zero-width glyph safety check for CustomUiSans.
+  assert.equal(measureTextCalls, 1201);
 
   // Re-classifying word_599 (most recent) hits the cache -> 0 new measureText calls.
   const beforeHit = measureTextCalls;

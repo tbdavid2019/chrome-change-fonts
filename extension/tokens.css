@@ -1,0 +1,189 @@
+/* Shared Design Tokens for Website Font Changer 333 */
+:root {
+  color-scheme: light dark;
+  --font-ui: 'JetBrains Mono', 'Gen Jyuu Gothic', 'Noto Sans TC', system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --font-code: 'JetBrains Mono', 'Fira Code', ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-family: var(--font-ui);
+
+  /* Palette primitives */
+  --saffron: #ffb010;
+  --saffron-hover: #f2a600;
+  --saffron-light: #fff0cc;
+  --deep-blue: #17324d;
+  --deep-blue-dark: #0f2337;
+  --dark-navy: #0c1927;
+  --clay: #a9471d;
+  --clay-dark: #8f3511;
+  --clay-soft: #f08354;
+  --warm-cream: #fff9e8;
+  --canvas: #fff0cc;
+  --ink: #2b251a;
+  --white: #ffffff;
+
+  /* Radius scale */
+  --radius-sm: 6px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+  --radius-xl: 14px;
+  --radius-pill: 999px;
+
+  /* Light theme semantic tokens */
+  --bg-page: var(--canvas);
+  --card-bg: var(--warm-cream);
+  --card-elevated: #fffefa;
+  --card-muted: #fcf4e0;
+
+  --border-subtle: #e2cca0;
+  --border-default: #c9ab69;
+  --border-strong: #876c32;
+  --border-focus: var(--deep-blue);
+
+  --text-main: var(--ink);
+  --text-muted: #594e36;
+  --text-heading: var(--deep-blue-dark);
+  --placeholder-color: #6b5e43;
+
+  --tab-track: #ecd9b0;
+  --tab-active-bg: #fffefa;
+  --tab-active-text: var(--deep-blue);
+  --tab-active-border: #7c632b;
+
+  --badge-bg: #ffe499;
+  --badge-text: var(--deep-blue-dark);
+  --badge-border: #b89852;
+  --brand-badge-text: var(--deep-blue-dark);
+
+  --btn-lang-bg: #fffefa;
+  --btn-lang-text: var(--deep-blue);
+  --btn-lang-border: var(--deep-blue);
+  --btn-lang-hover-bg: var(--saffron);
+  --btn-lang-hover-text: var(--deep-blue-dark);
+
+  --btn-reset-bg: var(--card-muted);
+  --btn-reset-text: var(--clay-dark);
+  --btn-reset-border: #947530;
+  --btn-reset-hover-bg: #fae4ca;
+
+  --btn-primary-bg: var(--deep-blue);
+  --btn-primary-hover-bg: var(--deep-blue-dark);
+  --btn-primary-text: var(--white);
+
+  --btn-danger-text: var(--clay-dark);
+  --btn-danger-border: var(--clay);
+  --btn-danger-hover-bg: #fae4ca;
+
+  --input-bg: #fffefa;
+  --input-border: #876c32;
+  --input-text: var(--ink);
+  --input-disabled-bg: #efe8d5;
+  --input-disabled-text: #73664c;
+
+  --preview-bg: #fffefa;
+  --preview-border: #876c32;
+
+  --status-default: #594e36;
+  --status-active: #1b5329;
+  --status-excluded: #8f3511;
+  --status-error: #8f3511;
+
+  --shadow-sm: 0 1px 3px rgba(43, 37, 26, 0.08);
+  --focus-ring: 0 0 0 2px var(--card-bg), 0 0 0 4px var(--border-focus);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg-page: var(--dark-navy);
+    --card-bg: #13273c;
+    --card-elevated: #1b3450;
+    --card-muted: #172e47;
+
+    --border-subtle: #24415f;
+    --border-default: #3e6a98;
+    --border-strong: #6297cc;
+    --border-focus: var(--saffron);
+
+    --text-main: #fff9e8;
+    --text-muted: #cbd5e1;
+    --text-heading: var(--saffron);
+    --placeholder-color: #a7b6c8;
+
+    --tab-track: #0f2235;
+    --tab-active-bg: #1b3450;
+    --tab-active-text: var(--saffron);
+    --tab-active-border: var(--saffron);
+
+    --badge-bg: #1b3450;
+    --badge-text: var(--saffron);
+    --badge-border: #6297cc;
+    --brand-badge-text: var(--dark-navy);
+
+    --btn-lang-bg: #1b3450;
+    --btn-lang-text: var(--saffron);
+    --btn-lang-border: var(--saffron);
+    --btn-lang-hover-bg: rgba(255, 176, 16, 0.2);
+    --btn-lang-hover-text: var(--saffron);
+
+    --btn-reset-bg: #1b3450;
+    --btn-reset-text: var(--clay-soft);
+    --btn-reset-border: #d96b43;
+    --btn-reset-hover-bg: rgba(240, 131, 84, 0.2);
+
+    --btn-primary-bg: var(--saffron);
+    --btn-primary-hover-bg: var(--saffron-hover);
+    --btn-primary-text: var(--dark-navy);
+
+    --btn-danger-text: var(--clay-soft);
+    --btn-danger-border: #d96b43;
+    --btn-danger-hover-bg: rgba(240, 131, 84, 0.2);
+
+    --input-bg: #1b3450;
+    --input-border: #6297cc;
+    --input-text: #fff9e8;
+    --input-disabled-bg: #152637;
+    --input-disabled-text: #8b9bb0;
+
+    --preview-bg: #102133;
+    --preview-border: #6297cc;
+
+    --status-default: #cbd5e1;
+    --status-active: #6ee7b7;
+    --status-excluded: #f87171;
+    --status-error: #f87171;
+
+    --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.4);
+    --focus-ring: 0 0 0 2px var(--card-bg), 0 0 0 4px var(--border-focus);
+  }
+}
+
+*, *::before, *::after {
+  box-sizing: border-box;
+}
+
+input::placeholder,
+textarea::placeholder {
+  color: var(--placeholder-color);
+  opacity: 1;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto !important;
+  }
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

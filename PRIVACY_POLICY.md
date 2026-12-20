@@ -1,6 +1,6 @@
 # Privacy Policy / 隱私政策
 
-Last updated: 2026-11-25
+Last updated: 2026-12-20
 
 ## 繁體中文
 
@@ -14,14 +14,14 @@ Last updated: 2026-11-25
 
 本擴充套件只會在您的瀏覽器內儲存以下設定資料：
 
-- 您選擇的字體名稱、字體模式（單一或分流）與介面語言偏好
+- 您選擇的字體名稱、字體識別碼（`selectedFontId`）、雲端字重偏好（`cloudFontWeight`）、字體模式（單一或分流）與介面語言偏好
 - 您是否啟用全域字體替換功能
 - 您主動透過「此網站不生效」勾選停用的網站主機名稱（以 `siteDisabled:<host>` 鍵儲存）
 - 您主動為特定網站指定的專用字體設定（以 `siteFont:<host>` 鍵儲存）
 
-上述資料會儲存在瀏覽器提供的 `chrome.storage.sync` 中，用來在不同裝置或同一瀏覽器設定檔中保留您的偏好設定。
+上述設定會儲存在瀏覽器提供的 `chrome.storage.sync` 中，用來在不同裝置或同一瀏覽器設定檔中保留您的偏好設定。另於 `chrome.storage.local` 僅儲存更新說明頁的版本標記（`whatsNewPendingVersion`、`whatsNewSeenVersion`），以避免重複開啟。
 
-**無痕（Incognito）模式原則**：在無痕視窗中，本擴充套件僅會唯讀讀取既有的全域與排除設定；在無痕視窗內切換「此網站不生效」僅會保存在該分頁的暫時記憶體中，關閉分頁即清除，絕不會寫入 `chrome.storage.sync` 或任何本機持久儲存。
+**無痕（Incognito）模式原則**：在無痕視窗中，本擴充套件僅會唯讀讀取既有設定，絕不會寫入 `chrome.storage.sync` 或 `chrome.storage.local`（包含語言切換與全域設定）。在無痕視窗內切換「此網站不生效」或單站字體僅會保存在記憶體層的 `chrome.storage.session`（以分頁 ID 隔離，休眠不遺失、關閉分頁或瀏覽器即清除，絕不寫入硬碟）。若您全域啟用了 Google Fonts 雲端字體，瀏覽器仍會在無痕網頁按需向 `fonts.googleapis.com` / `fonts.gstatic.com` 請求該字體樣式（附帶 `referrerpolicy="no-referrer"`）；若欲完全避免外部字體請求，請改選「本機字體」。
 
 ### 2. 權限用途說明
 
@@ -84,14 +84,14 @@ This extension does not collect, store, or transmit personally identifiable info
 
 The extension stores only the following preference data within your browser:
 
-- Your selected font names, font mode (single or CJK/Latin split), and interface language preference
+- Your selected font names, font identifiers (`selectedFontId`), cloud font weight preference (`cloudFontWeight`), font mode (single or CJK/Latin split), and interface language preference
 - Whether global font replacement is enabled
 - Hostnames of websites you explicitly exclude via "Disable on this site" (stored as `siteDisabled:<host>` keys)
 - Per-site custom font preferences you explicitly configure for specific hostnames (stored as `siteFont:<host>` keys)
 
-This information is stored in the browser's `chrome.storage.sync` so your preferences and site exclusions can persist across browser sessions and supported synced profiles.
+These preferences are stored in `chrome.storage.sync` so your settings and site exclusions persist across synced profiles. In addition, `chrome.storage.local` stores only update-guide version markers (`whatsNewPendingVersion`, `whatsNewSeenVersion`) so the What's New page does not open repeatedly.
 
-**Incognito Privacy Guarantee**: In Incognito windows, the extension only performs read-only reads of existing preferences and never writes any setting or site exclusion to `chrome.storage.sync` or persistent local storage. Toggling "Disable on this site" in Incognito stays strictly in volatile per-tab memory and is cleared when the tab closes.
+**Incognito Privacy Guarantee**: In Incognito windows, the extension performs only read-only reads of existing preferences and never writes any setting, language change, or site exclusion to `chrome.storage.sync` or `chrome.storage.local`. Per-tab overrides ("Disable on this site" or per-site fonts) are stored strictly in volatile memory via `chrome.storage.session` (cleared when the tab or browser closes, never written to disk). Note that if a Cloud Google Font is globally active, the browser will still issue on-demand requests (`referrerpolicy="no-referrer"`) to `fonts.googleapis.com` / `fonts.gstatic.com` unless you select a local system font.
 
 ### 2. Why the Extension Requests Permissions
 

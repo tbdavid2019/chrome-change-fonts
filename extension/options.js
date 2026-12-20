@@ -5,19 +5,26 @@
 
   var LOCALES = {
     'zh-Hant': {
-      title: '網站規則管理 - 改字體 333',
-      heading: '網站規則管理',
+      title: '網站規則 - 改字體 333',
+      heading: '網站規則',
+      whatsNewLink: '更新說明',
       feedback: '意見反應',
       langToggle: 'EN',
+      langToggleAria: '切換介面語言到英文',
       excludedHeading: '已排除的網站（套用 OFF）',
       clearAllExcluded: '全部移除',
-      addExcludedPlaceholder: '輸入網域或網址，例如 example.com',
+      clearAllConfirm: '再按一次確認清空',
+      addExcludedPlaceholder: '網域或網址，如 example.com',
+      addExcludedAria: '輸入要排除的網域或網址',
       addExcludedBtn: '加入排除',
       excludedSearchPlaceholder: '搜尋已排除網站',
+      excludedSearchAria: '搜尋已排除網站',
       excludedEmpty: '目前沒有已排除的網站（或無符合搜尋結果）。',
       removeBtn: '移除',
+      removeAria: '移除排除網站 {host}',
       siteFontHeading: '特定網站專用字體',
       siteFontSearchPlaceholder: '搜尋網站字體規則',
+      siteFontSearchAria: '搜尋網站字體規則',
       siteFontHostLabel: '網站網域或網址',
       siteFontHostPlaceholder: '例如 github.com',
       siteFontModeLabel: '模式',
@@ -26,7 +33,7 @@
       siteBasicFontLabel: '字體',
       siteCjkFontLabel: 'CJK（中日韓）',
       siteLatinFontLabel: '非 CJK（英數與標點）',
-      siteCloudWeightLabel: '雲端字體字重',
+      siteCloudWeightLabel: '雲端字重',
       cloudWeightCloudOnly: '跟隨網頁（僅雲端字體可用）',
       cloudWeightAuto: '跟隨網頁預設',
       cloudWeight300: '300 細體 (Light)',
@@ -39,11 +46,15 @@
       defaultFontOption: '系統預設字體',
       systemFontsGroup: '本機字體',
       cloudFontsGroup: '雲端字體 (Google Fonts・按需載入)',
+      cloudCjkFontsGroup: '雲端 CJK 字體 (Google Fonts・按需載入)',
+      cloudLatinFontsGroup: '雲端英數字體 (Google Fonts・按需載入)',
       unavailableFontLabel: '{font}（本機未安裝）',
       saveSiteFontBtn: '儲存網站字體',
       cancelEditBtn: '取消編輯',
       editBtn: '編輯',
+      editAria: '編輯 {host} 的字體規則',
       deleteBtn: '刪除',
+      deleteAria: '刪除 {host} 的字體規則',
       siteFontEmpty: '目前沒有特定網站專用字體規則（或無符合搜尋結果）。',
       statusReady: '已載入同步規則。',
       statusSaved: '已儲存：{host}',
@@ -56,19 +67,26 @@
       quotaLabel: '同步鍵用量：{used} / {limit}',
     },
     en: {
-      title: 'Site Rules Manager - Website Font Changer 333',
-      heading: 'Site Rules Manager',
+      title: 'Site Rules - Website Font Changer 333',
+      heading: 'Site Rules',
+      whatsNewLink: "What's new",
       feedback: 'Feedback',
       langToggle: '中',
+      langToggleAria: 'Switch interface language to Traditional Chinese',
       excludedHeading: 'Excluded Sites (OFF Badge)',
       clearAllExcluded: 'Clear all',
-      addExcludedPlaceholder: 'Enter domain or URL, e.g. example.com',
+      clearAllConfirm: 'Click again to clear all',
+      addExcludedPlaceholder: 'Domain or URL, e.g. example.com',
+      addExcludedAria: 'Enter domain or URL to exclude',
       addExcludedBtn: 'Exclude site',
       excludedSearchPlaceholder: 'Search excluded sites',
+      excludedSearchAria: 'Search excluded sites',
       excludedEmpty: 'No excluded sites yet (or no matching search results).',
       removeBtn: 'Remove',
+      removeAria: 'Remove excluded site {host}',
       siteFontHeading: 'Per-Site Custom Fonts',
       siteFontSearchPlaceholder: 'Search per-site font rules',
+      siteFontSearchAria: 'Search per-site font rules',
       siteFontHostLabel: 'Site domain or URL',
       siteFontHostPlaceholder: 'e.g. github.com',
       siteFontModeLabel: 'Mode',
@@ -77,7 +95,7 @@
       siteBasicFontLabel: 'Font',
       siteCjkFontLabel: 'CJK (Chinese / Japanese / Korean)',
       siteLatinFontLabel: 'Non-CJK (Latin / numbers / punctuation)',
-      siteCloudWeightLabel: 'Cloud font weight',
+      siteCloudWeightLabel: 'Cloud weight',
       cloudWeightCloudOnly: 'Auto (Cloud fonts only)',
       cloudWeightAuto: 'Auto (Page default)',
       cloudWeight300: '300 · Light',
@@ -90,11 +108,15 @@
       defaultFontOption: 'System default font',
       systemFontsGroup: 'System Fonts',
       cloudFontsGroup: 'Cloud Fonts (Google Fonts · On-Demand)',
+      cloudCjkFontsGroup: 'Cloud CJK Fonts (Google Fonts · On-Demand)',
+      cloudLatinFontsGroup: 'Cloud Latin Fonts (Google Fonts · On-Demand)',
       unavailableFontLabel: '{font} (Not installed on this device)',
       saveSiteFontBtn: 'Save site font',
       cancelEditBtn: 'Cancel',
       editBtn: 'Edit',
+      editAria: 'Edit font rule for {host}',
       deleteBtn: 'Delete',
+      deleteAria: 'Delete font rule for {host}',
       siteFontEmpty: 'No per-site custom font rules yet (or no matching search results).',
       statusReady: 'Synced rules loaded.',
       statusSaved: 'Saved: {host}',
@@ -109,14 +131,14 @@
   };
 
   function getBrowserLocale(navObj, chromeObj) {
-    var lang = '';
-    if (chromeObj && chromeObj.i18n && typeof chromeObj.i18n.getUILanguage === 'function') {
-      lang = chromeObj.i18n.getUILanguage() || '';
+    if (SHARED && typeof SHARED.getBrowserLocale === 'function') {
+      return SHARED.getBrowserLocale(navObj, chromeObj);
     }
-    if (!lang && navObj) {
-      lang = navObj.language || (navObj.languages && navObj.languages[0]) || '';
-    }
-    return /^zh(?:[-_](?:hant|tw|hk|mo))?\b/i.test(lang) ? 'zh-Hant' : 'en';
+    return 'en';
+  }
+
+  function isQuotaError(message) {
+    return typeof message === 'string' && /quota|MAX_ITEMS|QUOTA_BYTES/i.test(message);
   }
 
   function parseHostInput(shared, rawValue) {
@@ -150,6 +172,7 @@
     var ui = {
       title: doc.querySelector('title'),
       heading: doc.getElementById('optionsHeading'),
+      whatsNewLink: doc.getElementById('optionsWhatsNewLink'),
       feedbackLink: doc.getElementById('optionsFeedbackLink'),
       langToggle: doc.getElementById('optionsLangToggle'),
       statusMsg: doc.getElementById('optionsStatusMsg'),
@@ -157,6 +180,7 @@
       excludedHeading: doc.getElementById('excludedHeading'),
       excludedCountBadge: doc.getElementById('excludedCountBadge'),
       clearAllExcludedBtn: doc.getElementById('clearAllExcludedBtn'),
+      addExcludedForm: doc.getElementById('addExcludedForm'),
       addExcludedInput: doc.getElementById('addExcludedInput'),
       addExcludedBtn: doc.getElementById('addExcludedBtn'),
       excludedSearchInput: doc.getElementById('excludedSearchInput'),
@@ -165,6 +189,7 @@
       siteFontHeading: doc.getElementById('siteFontHeading'),
       siteFontCountBadge: doc.getElementById('siteFontCountBadge'),
       siteFontSearchInput: doc.getElementById('siteFontSearchInput'),
+      siteFontForm: doc.getElementById('siteFontForm'),
       siteFontHostLabel: doc.getElementById('siteFontHostLabel'),
       siteFontHostInput: doc.getElementById('siteFontHostInput'),
       siteFontModeLabel: doc.getElementById('siteFontModeLabel'),
@@ -178,7 +203,6 @@
       siteLatinFontField: doc.getElementById('siteLatinFontField'),
       siteLatinFontLabel: doc.getElementById('siteLatinFontLabel'),
       siteLatinFontSelect: doc.getElementById('siteLatinFontSelect'),
-      siteCloudWeightField: doc.getElementById('siteCloudWeightField'),
       siteCloudWeightLabel: doc.getElementById('siteCloudWeightLabel'),
       siteCloudWeightSelect: doc.getElementById('siteCloudWeightSelect'),
       cancelEditSiteFontBtn: doc.getElementById('cancelEditSiteFontBtn'),
@@ -195,9 +219,11 @@
       totalSyncKeys: 0,
       editingHost: null,
       draftCloudWeight: shared.CLOUD_FONT_WEIGHT_AUTO,
+      clearConfirmArmed: false,
       statusText: '',
       statusKind: '',
     };
+    var clearConfirmTimer = null;
 
     function getMsgs() {
       return LOCALES[state.locale] || LOCALES.en;
@@ -205,7 +231,13 @@
 
     function getFormActiveCloudFont() {
       var isAdvanced = ui.siteFontModeSelect && ui.siteFontModeSelect.value === shared.FONT_MODE_ADVANCED;
-      var pair = getSelectedFontPair(isAdvanced ? ui.siteLatinFontSelect : ui.siteBasicFontSelect);
+      if (isAdvanced) {
+        var latPair = getSelectedFontPair(ui.siteLatinFontSelect);
+        var cjkPair = getSelectedFontPair(ui.siteCjkFontSelect);
+        return shared.resolveCloudGoogleFont(latPair.name, latPair.fontId) ||
+          shared.resolveCloudGoogleFont(cjkPair.name, cjkPair.fontId);
+      }
+      var pair = getSelectedFontPair(ui.siteBasicFontSelect);
       return shared.resolveCloudGoogleFont(pair.name, pair.fontId);
     }
 
@@ -237,6 +269,9 @@
       state.statusKind = kind || '';
       if (ui.statusMsg) {
         ui.statusMsg.textContent = text;
+        if (typeof ui.statusMsg.setAttribute === 'function') {
+          ui.statusMsg.setAttribute('role', kind === 'error' ? 'alert' : 'status');
+        }
         if (ui.statusMsg.classList) {
           ui.statusMsg.classList.remove('is-ok', 'is-error');
           if (kind === 'ok') ui.statusMsg.classList.add('is-ok');
@@ -245,7 +280,7 @@
       }
     }
 
-    function populateSelectWithFonts(selectEl, storedName, storedFontId, includeCloudFonts) {
+    function populateSelectWithFonts(selectEl, storedName, storedFontId, includeCloudFonts, cloudFilter, cloudGroupLabel) {
       if (!selectEl) return;
       var msgs = getMsgs();
       shared.populateFontSelect({
@@ -255,11 +290,12 @@
         locale: state.locale,
         defaultLabel: msgs.defaultFontOption,
         systemGroupLabel: msgs.systemFontsGroup,
-        cloudGroupLabel: msgs.cloudFontsGroup,
+        cloudGroupLabel: cloudGroupLabel || msgs.cloudFontsGroup,
         unavailableLabel: msgs.unavailableFontLabel,
         storedName: storedName,
         storedFontId: storedFontId,
         includeCloudFonts: Boolean(includeCloudFonts),
+        cloudFilter: cloudFilter || 'all',
       });
     }
 
@@ -276,21 +312,50 @@
       if (doc.documentElement) doc.documentElement.lang = state.locale;
       if (ui.title) ui.title.textContent = msgs.title;
       if (ui.heading) ui.heading.textContent = msgs.heading;
+      if (ui.whatsNewLink) {
+        ui.whatsNewLink.textContent = msgs.whatsNewLink;
+        if (typeof ui.whatsNewLink.setAttribute === 'function' &&
+            chromeApi && chromeApi.runtime && typeof chromeApi.runtime.getURL === 'function') {
+          ui.whatsNewLink.setAttribute('href', chromeApi.runtime.getURL(shared.WHATS_NEW_PAGE || 'whats-new.html'));
+        }
+      }
       if (ui.feedbackLink) {
         ui.feedbackLink.textContent = msgs.feedback;
         if (typeof ui.feedbackLink.setAttribute === 'function') {
           ui.feedbackLink.setAttribute('href', shared.FEEDBACK_URL);
         }
       }
-      if (ui.langToggle) ui.langToggle.textContent = msgs.langToggle;
+      if (ui.langToggle) {
+        ui.langToggle.textContent = msgs.langToggle;
+        if (typeof ui.langToggle.setAttribute === 'function') {
+          ui.langToggle.setAttribute('aria-label', msgs.langToggleAria);
+        }
+      }
       if (ui.excludedHeading) ui.excludedHeading.textContent = msgs.excludedHeading;
-      if (ui.clearAllExcludedBtn) ui.clearAllExcludedBtn.textContent = msgs.clearAllExcluded;
-      if (ui.addExcludedInput) ui.addExcludedInput.placeholder = msgs.addExcludedPlaceholder;
+      if (ui.clearAllExcludedBtn) {
+        ui.clearAllExcludedBtn.textContent = state.clearConfirmArmed ? msgs.clearAllConfirm : msgs.clearAllExcluded;
+      }
+      if (ui.addExcludedInput) {
+        ui.addExcludedInput.placeholder = msgs.addExcludedPlaceholder;
+        if (typeof ui.addExcludedInput.setAttribute === 'function') {
+          ui.addExcludedInput.setAttribute('aria-label', msgs.addExcludedAria);
+        }
+      }
       if (ui.addExcludedBtn) ui.addExcludedBtn.textContent = msgs.addExcludedBtn;
-      if (ui.excludedSearchInput) ui.excludedSearchInput.placeholder = msgs.excludedSearchPlaceholder;
+      if (ui.excludedSearchInput) {
+        ui.excludedSearchInput.placeholder = msgs.excludedSearchPlaceholder;
+        if (typeof ui.excludedSearchInput.setAttribute === 'function') {
+          ui.excludedSearchInput.setAttribute('aria-label', msgs.excludedSearchAria);
+        }
+      }
       if (ui.excludedEmpty) ui.excludedEmpty.textContent = msgs.excludedEmpty;
       if (ui.siteFontHeading) ui.siteFontHeading.textContent = msgs.siteFontHeading;
-      if (ui.siteFontSearchInput) ui.siteFontSearchInput.placeholder = msgs.siteFontSearchPlaceholder;
+      if (ui.siteFontSearchInput) {
+        ui.siteFontSearchInput.placeholder = msgs.siteFontSearchPlaceholder;
+        if (typeof ui.siteFontSearchInput.setAttribute === 'function') {
+          ui.siteFontSearchInput.setAttribute('aria-label', msgs.siteFontSearchAria);
+        }
+      }
       if (ui.siteFontHostLabel) ui.siteFontHostLabel.textContent = msgs.siteFontHostLabel;
       if (ui.siteFontHostInput) ui.siteFontHostInput.placeholder = msgs.siteFontHostPlaceholder;
       if (ui.siteFontModeLabel) ui.siteFontModeLabel.textContent = msgs.siteFontModeLabel;
@@ -360,6 +425,9 @@
           removeBtn.type = 'button';
           removeBtn.className = 'btn btn-danger btn-sm';
           removeBtn.textContent = msgs.removeBtn;
+          if (typeof removeBtn.setAttribute === 'function') {
+            removeBtn.setAttribute('aria-label', msgs.removeAria.replace('{host}', host));
+          }
           removeBtn.addEventListener('click', function () {
             removeExcludedHost(host);
           });
@@ -387,7 +455,7 @@
       for (var i = 0; i < filtered.length; i++) {
         (function (entry) {
           var li = doc.createElement('li');
-          li.className = 'site-item';
+          li.className = state.editingHost === entry.host ? 'site-item is-editing' : 'site-item';
 
           var meta = doc.createElement('div');
           meta.className = 'site-meta';
@@ -406,6 +474,9 @@
           editBtn.type = 'button';
           editBtn.className = 'btn btn-sm';
           editBtn.textContent = msgs.editBtn;
+          if (typeof editBtn.setAttribute === 'function') {
+            editBtn.setAttribute('aria-label', msgs.editAria.replace('{host}', entry.host));
+          }
           editBtn.addEventListener('click', function () {
             loadRuleIntoForm(entry.host, entry.rule);
           });
@@ -414,6 +485,9 @@
           delBtn.type = 'button';
           delBtn.className = 'btn btn-danger btn-sm';
           delBtn.textContent = msgs.deleteBtn;
+          if (typeof delBtn.setAttribute === 'function') {
+            delBtn.setAttribute('aria-label', msgs.deleteAria.replace('{host}', entry.host));
+          }
           delBtn.addEventListener('click', function () {
             removeSiteFontHost(entry.host);
           });
@@ -436,37 +510,52 @@
     }
 
     function loadRuleIntoForm(host, rule) {
+      var msgs = getMsgs();
       state.editingHost = host;
       state.draftCloudWeight = shared.normalizeCloudFontWeight(rule.cloudFontWeight);
       if (ui.siteFontHostInput) ui.siteFontHostInput.value = host;
       if (ui.siteFontModeSelect) ui.siteFontModeSelect.value = rule.fontMode;
-      populateSelectWithFonts(ui.siteBasicFontSelect, rule.selectedFont, rule.selectedFontId || rule.selectedFont, true);
+      // Pass rule.selectedFontId verbatim so legacy cloud font rules (empty fontId) stay cloud fonts.
+      populateSelectWithFonts(ui.siteBasicFontSelect, rule.selectedFont, rule.selectedFontId, true, 'all', msgs.cloudFontsGroup);
       populateSelectWithFonts(
         ui.siteCjkFontSelect,
         rule.advancedFontConfig.cjkFont || rule.advancedFontConfig.cjkFontId,
         rule.advancedFontConfig.cjkFontId,
-        false
+        true,
+        'cjk',
+        msgs.cloudCjkFontsGroup
       );
       populateSelectWithFonts(
         ui.siteLatinFontSelect,
         rule.advancedFontConfig.latinFont || rule.advancedFontConfig.latinFontId,
         rule.advancedFontConfig.latinFontId,
-        true
+        true,
+        'latin',
+        msgs.cloudLatinFontsGroup
       );
       syncSiteCloudWeightSelect(state.draftCloudWeight);
       updateSiteFontFormVisibility();
+      renderSiteFontList();
+      if (ui.siteFontForm && typeof ui.siteFontForm.scrollIntoView === 'function') {
+        ui.siteFontForm.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      }
+      if (ui.siteFontHostInput && typeof ui.siteFontHostInput.focus === 'function') {
+        ui.siteFontHostInput.focus();
+      }
     }
 
     function resetSiteFontForm() {
+      var msgs = getMsgs();
       state.editingHost = null;
       state.draftCloudWeight = shared.CLOUD_FONT_WEIGHT_AUTO;
       if (ui.siteFontHostInput) ui.siteFontHostInput.value = '';
       if (ui.siteFontModeSelect) ui.siteFontModeSelect.value = shared.FONT_MODE_BASIC;
-      populateSelectWithFonts(ui.siteBasicFontSelect, '', '', true);
-      populateSelectWithFonts(ui.siteCjkFontSelect, '', '', false);
-      populateSelectWithFonts(ui.siteLatinFontSelect, '', '', true);
+      populateSelectWithFonts(ui.siteBasicFontSelect, '', '', true, 'all', msgs.cloudFontsGroup);
+      populateSelectWithFonts(ui.siteCjkFontSelect, '', '', true, 'cjk', msgs.cloudCjkFontsGroup);
+      populateSelectWithFonts(ui.siteLatinFontSelect, '', '', true, 'latin', msgs.cloudLatinFontsGroup);
       syncSiteCloudWeightSelect(state.draftCloudWeight);
       updateSiteFontFormVisibility();
+      renderSiteFontList();
     }
 
     function applySyncSnapshot(items) {
@@ -502,6 +591,11 @@
     function reloadSyncData(statusText, statusKind) {
       return new Promise(function (resolve) {
         chromeApi.storage.sync.get(null, function (items) {
+          if (chromeApi.runtime && chromeApi.runtime.lastError) {
+            setStatus(getMsgs().errStorage, 'error');
+            resolve();
+            return;
+          }
           applySyncSnapshot(items);
           renderAll();
           if (statusText) {
@@ -525,9 +619,34 @@
       });
     }
 
+    function disarmClearConfirm() {
+      state.clearConfirmArmed = false;
+      if (clearConfirmTimer !== null && typeof clearTimeout === 'function') {
+        clearTimeout(clearConfirmTimer);
+        clearConfirmTimer = null;
+      }
+      if (ui.clearAllExcludedBtn) {
+        ui.clearAllExcludedBtn.textContent = getMsgs().clearAllExcluded;
+      }
+    }
+
     function clearAllExcludedHosts() {
       var msgs = getMsgs();
       if (!state.excludedHosts.length) return;
+      if (!state.clearConfirmArmed) {
+        state.clearConfirmArmed = true;
+        if (ui.clearAllExcludedBtn) {
+          ui.clearAllExcludedBtn.textContent = msgs.clearAllConfirm;
+        }
+        if (typeof setTimeout === 'function') {
+          if (clearConfirmTimer !== null && typeof clearTimeout === 'function') {
+            clearTimeout(clearConfirmTimer);
+          }
+          clearConfirmTimer = setTimeout(disarmClearConfirm, 4000);
+        }
+        return;
+      }
+      disarmClearConfirm();
       var keys = state.excludedHosts.map(function (h) {
         return shared.siteDisabledKey(h);
       });
@@ -554,7 +673,7 @@
           return;
         }
         var keys = Object.keys(allItems || {});
-        if (!allItems[syncKey] && keys.length >= shared.MAX_SYNC_ITEMS - shared.CORE_SYNC_RESERVE) {
+        if (!(allItems && allItems[syncKey]) && keys.length >= shared.MAX_SYNC_ITEMS - shared.CORE_SYNC_RESERVE) {
           setStatus(msgs.errQuota, 'error');
           return;
         }
@@ -562,7 +681,8 @@
         payload[syncKey] = 1;
         chromeApi.storage.sync.set(payload, function () {
           if (chromeApi.runtime && chromeApi.runtime.lastError) {
-            setStatus(msgs.errStorage, 'error');
+            var msg = chromeApi.runtime.lastError.message || '';
+            setStatus(isQuotaError(msg) ? msgs.errQuota : msgs.errStorage, 'error');
             return;
           }
           if (ui.addExcludedInput) ui.addExcludedInput.value = '';
@@ -628,7 +748,9 @@
           return;
         }
         var keys = Object.keys(allItems || {});
-        if (!allItems[syncKey] && keys.length >= shared.MAX_SYNC_ITEMS - shared.CORE_SYNC_RESERVE) {
+        var freedOldSlot = oldHost && oldHost !== host && Boolean(allItems && allItems[shared.siteFontKey(oldHost)]) ? 1 : 0;
+        var effectiveCount = Math.max(0, keys.length - freedOldSlot);
+        if (!(allItems && allItems[syncKey]) && effectiveCount >= shared.MAX_SYNC_ITEMS - shared.CORE_SYNC_RESERVE) {
           setStatus(msgs.errQuota, 'error');
           return;
         }
@@ -636,7 +758,8 @@
         payload[syncKey] = rule;
         chromeApi.storage.sync.set(payload, function () {
           if (chromeApi.runtime && chromeApi.runtime.lastError) {
-            setStatus(msgs.errStorage, 'error');
+            var errMsg = chromeApi.runtime.lastError.message || '';
+            setStatus(isQuotaError(errMsg) ? msgs.errQuota : msgs.errStorage, 'error');
             return;
           }
           if (state.editingHost === oldHost) {
@@ -661,7 +784,7 @@
       if (!selectEl) return { name: '', fontId: '' };
       var opt = selectEl.selectedOptions && selectEl.selectedOptions[0];
       var name = selectEl.value || '';
-      var fontId = opt && opt.dataset && opt.dataset.fontId ? opt.dataset.fontId : name;
+      var fontId = opt && opt.dataset && opt.dataset.fontId ? opt.dataset.fontId : '';
       return { name: name, fontId: fontId };
     }
 
@@ -669,12 +792,13 @@
       if (ui.langToggle) {
         ui.langToggle.addEventListener('click', function () {
           state.locale = state.locale === 'zh-Hant' ? 'en' : 'zh-Hant';
+          var msgs = getMsgs();
           var basicSel = getSelectedFontPair(ui.siteBasicFontSelect);
           var cjkSel = getSelectedFontPair(ui.siteCjkFontSelect);
           var latSel = getSelectedFontPair(ui.siteLatinFontSelect);
-          populateSelectWithFonts(ui.siteBasicFontSelect, basicSel.name, basicSel.fontId, true);
-          populateSelectWithFonts(ui.siteCjkFontSelect, cjkSel.name, cjkSel.fontId, false);
-          populateSelectWithFonts(ui.siteLatinFontSelect, latSel.name, latSel.fontId, true);
+          populateSelectWithFonts(ui.siteBasicFontSelect, basicSel.name, basicSel.fontId, true, 'all', msgs.cloudFontsGroup);
+          populateSelectWithFonts(ui.siteCjkFontSelect, cjkSel.name, cjkSel.fontId, true, 'cjk', msgs.cloudCjkFontsGroup);
+          populateSelectWithFonts(ui.siteLatinFontSelect, latSel.name, latSel.fontId, true, 'latin', msgs.cloudLatinFontsGroup);
           renderAll();
           var payload = {};
           payload[shared.STORAGE_KEYS.UI_LANGUAGE] = state.locale;
@@ -684,6 +808,12 @@
         });
       }
 
+      if (ui.addExcludedForm) {
+        ui.addExcludedForm.addEventListener('submit', function (ev) {
+          if (ev && typeof ev.preventDefault === 'function') ev.preventDefault();
+          addExcludedHost();
+        });
+      }
       if (ui.addExcludedBtn) ui.addExcludedBtn.addEventListener('click', addExcludedHost);
       if (ui.clearAllExcludedBtn) ui.clearAllExcludedBtn.addEventListener('click', clearAllExcludedHosts);
       if (ui.excludedSearchInput) ui.excludedSearchInput.addEventListener('input', renderExcludedList);
@@ -694,7 +824,7 @@
           syncSiteCloudWeightSelect();
         });
       }
-      [ui.siteBasicFontSelect, ui.siteLatinFontSelect].forEach(function (sel) {
+      [ui.siteBasicFontSelect, ui.siteCjkFontSelect, ui.siteLatinFontSelect].forEach(function (sel) {
         if (sel) {
           sel.addEventListener('change', function () {
             syncSiteCloudWeightSelect();
@@ -708,6 +838,12 @@
           }
         });
       }
+      if (ui.siteFontForm) {
+        ui.siteFontForm.addEventListener('submit', function (ev) {
+          if (ev && typeof ev.preventDefault === 'function') ev.preventDefault();
+          saveSiteFontRule();
+        });
+      }
       if (ui.saveSiteFontBtn) ui.saveSiteFontBtn.addEventListener('click', saveSiteFontRule);
       if (ui.cancelEditSiteFontBtn) ui.cancelEditSiteFontBtn.addEventListener('click', resetSiteFontForm);
 
@@ -715,7 +851,7 @@
         ui.feedbackLink.addEventListener('click', function (ev) {
           if (chromeApi && chromeApi.tabs && typeof chromeApi.tabs.create === 'function') {
             if (ev && typeof ev.preventDefault === 'function') ev.preventDefault();
-            chromeApi.tabs.create({ url: shared.FEEDBACK_URL });
+            shared.openFeedbackUrl(chromeApi);
           }
         });
       }
@@ -732,32 +868,20 @@
 
     function hydrate() {
       var fontListPromise = new Promise(function (resolve) {
-        if (!chromeApi.fontSettings || typeof chromeApi.fontSettings.getFontList !== 'function') {
-          resolve([]);
-          return;
-        }
-        chromeApi.fontSettings.getFontList(function (fonts) {
-          var seen = new Set();
-          var deduped = [];
-          (Array.isArray(fonts) ? fonts : []).forEach(function (f) {
-            if (!f || (!f.displayName && !f.fontId)) return;
-            var dn = f.displayName || f.fontId;
-            var fid = f.fontId || f.displayName;
-            if (!seen.has(dn)) {
-              seen.add(dn);
-              deduped.push({ displayName: dn, fontId: fid });
-            }
-          });
+        shared.fetchSystemFontList(chromeApi, function (deduped) {
           resolve(deduped);
         });
       });
 
       return fontListPromise.then(function (fonts) {
         state.systemFonts = fonts;
-        populateSelectWithFonts(ui.siteBasicFontSelect, '', '', true);
-        populateSelectWithFonts(ui.siteCjkFontSelect, '', '', false);
-        populateSelectWithFonts(ui.siteLatinFontSelect, '', '', true);
-        return reloadSyncData();
+        return reloadSyncData().then(function () {
+          var msgs = getMsgs();
+          populateSelectWithFonts(ui.siteBasicFontSelect, '', '', true, 'all', msgs.cloudFontsGroup);
+          populateSelectWithFonts(ui.siteCjkFontSelect, '', '', true, 'cjk', msgs.cloudCjkFontsGroup);
+          populateSelectWithFonts(ui.siteLatinFontSelect, '', '', true, 'latin', msgs.cloudLatinFontsGroup);
+          syncSiteCloudWeightSelect();
+        });
       });
     }
 

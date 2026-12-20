@@ -211,6 +211,10 @@ test('Options page lists, searches, adds, removes excluded sites and per-site fo
   firstRowRemoveBtn.dispatch('click');
   assert.equal(h.syncStore['siteDisabled:ads.example.com'], undefined);
 
+  // First click arms inline confirmation without wiping exclusions immediately.
+  h.byId.get('clearAllExcludedBtn').dispatch('click');
+  assert.equal(h.controller.getState().excludedHosts.length, 2);
+  // Second click executes the clear.
   h.byId.get('clearAllExcludedBtn').dispatch('click');
   assert.equal(h.controller.getState().excludedHosts.length, 0);
 
@@ -254,10 +258,11 @@ test('Options page lists, searches, adds, removes excluded sites and per-site fo
   h.byId.get('saveSiteFontBtn').dispatch('click');
   assert.equal(h.syncStore['siteFont:localhost:3000'].selectedFont, 'Arial');
 
-  // Cloud Google Fonts appear in basic & Non-CJK selects (not CJK) and persist gf:* fontId + cloudFontWeight.
+  // Cloud Google Fonts include CJK fonts in CJK select and Latin fonts in Non-CJK select.
   const cjkSelect = h.byId.get('siteCjkFontSelect');
   const cloudWeightSel = h.byId.get('siteCloudWeightSelect');
-  assert.equal(cjkSelect.options.some((o) => o.dataset && o.dataset.cloudFont === '1'), false);
+  assert.equal(cjkSelect.options.some((o) => o.dataset && o.dataset.fontId === 'gf:noto-sans-tc'), true);
+  assert.equal(cjkSelect.options.some((o) => o.dataset && o.dataset.fontId === 'gf:fira-code'), false);
   const cloudOpt = basicSel.options.find((o) => o.dataset && o.dataset.fontId === 'gf:fira-code');
   assert.ok(cloudOpt);
   h.byId.get('siteFontHostInput').value = 'docs.example.org';
@@ -272,4 +277,27 @@ test('Options page lists, searches, adds, removes excluded sites and per-site fo
   assert.equal(h.syncStore['siteFont:docs.example.org'].selectedFont, 'Fira Code');
   assert.equal(h.syncStore['siteFont:docs.example.org'].selectedFontId, 'gf:fira-code');
   assert.equal(h.syncStore['siteFont:docs.example.org'].cloudFontWeight, '600');
+});
+
+test('Options page preserves legacy Cloud Google Font rules on edit without downgrading to local font', async () => {
+  const h = createOptionsHarness({
+    uiLanguage: 'en',
+    'siteFont:legacy.example.com': {
+      fontMode: 'basic',
+      selectedFont: 'Fira Code',
+      selectedFontId: '',
+      cloudFontWeight: '500',
+    },
+  });
+  await h.controller.ready;
+
+  // Click Edit on legacy.example.com row.
+  const editBtn = h.byId.get('siteFontList').children[0].children[1].children[0];
+  editBtn.dispatch('click');
+  const basicSel = h.byId.get('siteBasicFontSelect');
+  assert.equal(basicSel.selectedOptions[0].dataset.fontId, 'gf:fira-code');
+  assert.equal(basicSel.selectedOptions[0].dataset.unavailable, undefined);
+
+  h.byId.get('saveSiteFontBtn').dispatch('click');
+  assert.equal(h.syncStore['siteFont:legacy.example.com'].selectedFontId, 'gf:fira-code');
 });

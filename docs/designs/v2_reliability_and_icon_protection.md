@@ -1,7 +1,10 @@
 # Website Font Changer 333 v2.0.0 設計規格
 
+> **Status: Historical / Superseded (as of v2.3.0, 2026-12-20)**  
+> 本文保留 v2.0.0 初始架構脈絡。後續版本（v2.1–v2.3）已新增 MV3 `background.js` Service Worker（含 `chrome.storage.session` 無痕狀態與發送者驗證）、網站規則管理頁 `options.html`、雙語更新頁 `whats-new.html`、共用 `tokens.css`、以及 19 款按需載入的 Google Fonts 雲端字體（10 款英數/等寬 + 9 款 CJK）。現行實作請以 `extension/`、`readme.md` 與 `CHANGELOG.md` 為準。
+
 *   **Author:** tbdavid2019
-*   **Status:** Proposed
+*   **Status:** Superseded (originally Proposed)
 *   **Date:** 2026-11-20
 
 --------------------------------------------------------------------------------

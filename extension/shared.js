@@ -26,62 +26,136 @@
     Object.freeze({
       id: 'gf:jetbrains-mono',
       family: 'JetBrains Mono',
+      script: 'latin',
       weights: FULL_CLOUD_WEIGHTS,
-      googleFontsUrl: 'https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;500;600;700&display=swap',
+      googleFontsUrl: 'https://fonts.googleapis.com/css2?family=JetBrains+Mono:ital,wght@0,300;0,400;0,500;0,600;0,700;1,300;1,400;1,500;1,600;1,700&display=swap',
     }),
     Object.freeze({
       id: 'gf:fira-code',
       family: 'Fira Code',
+      script: 'latin',
       weights: FULL_CLOUD_WEIGHTS,
       googleFontsUrl: 'https://fonts.googleapis.com/css2?family=Fira+Code:wght@300;400;500;600;700&display=swap',
     }),
     Object.freeze({
       id: 'gf:google-sans-code',
       family: 'Google Sans Code',
+      script: 'latin',
       weights: FULL_CLOUD_WEIGHTS,
-      googleFontsUrl: 'https://fonts.googleapis.com/css2?family=Google+Sans+Code:wght@300;400;500;600;700&display=swap',
+      googleFontsUrl: 'https://fonts.googleapis.com/css2?family=Google+Sans+Code:ital,wght@0,300..700;1,300..700&display=swap',
     }),
     Object.freeze({
       id: 'gf:geist-mono',
       family: 'Geist Mono',
+      script: 'latin',
       weights: FULL_CLOUD_WEIGHTS,
       googleFontsUrl: 'https://fonts.googleapis.com/css2?family=Geist+Mono:wght@300;400;500;600;700&display=swap',
     }),
     Object.freeze({
       id: 'gf:source-code-pro',
       family: 'Source Code Pro',
+      script: 'latin',
       weights: FULL_CLOUD_WEIGHTS,
-      googleFontsUrl: 'https://fonts.googleapis.com/css2?family=Source+Code+Pro:wght@300;400;500;600;700&display=swap',
+      googleFontsUrl: 'https://fonts.googleapis.com/css2?family=Source+Code+Pro:ital,wght@0,300..700;1,300..700&display=swap',
     }),
     Object.freeze({
       id: 'gf:intel-one-mono',
       family: 'Intel One Mono',
+      script: 'latin',
       weights: FULL_CLOUD_WEIGHTS,
-      googleFontsUrl: 'https://fonts.googleapis.com/css2?family=Intel+One+Mono:wght@300;400;500;600;700&display=swap',
+      googleFontsUrl: 'https://fonts.googleapis.com/css2?family=Intel+One+Mono:ital,wght@0,300..700;1,300..700&display=swap',
     }),
     Object.freeze({
       id: 'gf:lilex',
       family: 'Lilex',
+      script: 'latin',
       weights: FULL_CLOUD_WEIGHTS,
-      googleFontsUrl: 'https://fonts.googleapis.com/css2?family=Lilex:wght@300;400;500;600;700&display=swap',
+      googleFontsUrl: 'https://fonts.googleapis.com/css2?family=Lilex:ital,wght@0,300..700;1,300..700&display=swap',
     }),
     Object.freeze({
       id: 'gf:atkinson-hyperlegible-mono',
       family: 'Atkinson Hyperlegible Mono',
+      script: 'latin',
       weights: FULL_CLOUD_WEIGHTS,
-      googleFontsUrl: 'https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Mono:wght@300;400;500;600;700&display=swap',
+      googleFontsUrl: 'https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Mono:ital,wght@0,300..700;1,300..700&display=swap',
     }),
     Object.freeze({
       id: 'gf:atkinson-hyperlegible',
       family: 'Atkinson Hyperlegible',
+      script: 'latin',
       weights: BASIC_CLOUD_WEIGHTS,
-      googleFontsUrl: 'https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&display=swap',
+      googleFontsUrl: 'https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400;1,700&display=swap',
     }),
     Object.freeze({
       id: 'gf:anonymous-pro',
       family: 'Anonymous Pro',
+      script: 'latin',
       weights: BASIC_CLOUD_WEIGHTS,
-      googleFontsUrl: 'https://fonts.googleapis.com/css2?family=Anonymous+Pro:wght@400;700&display=swap',
+      googleFontsUrl: 'https://fonts.googleapis.com/css2?family=Anonymous+Pro:ital,wght@0,400;0,700;1,400;1,700&display=swap',
+    }),
+    // Curated CJK Cloud Google Fonts (Traditional Chinese, Simplified Chinese, Japanese, Korean)
+    Object.freeze({
+      id: 'gf:noto-sans-tc',
+      family: 'Noto Sans TC',
+      script: 'cjk',
+      weights: FULL_CLOUD_WEIGHTS,
+      googleFontsUrl: 'https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@300;400;500;600;700&display=swap',
+    }),
+    Object.freeze({
+      id: 'gf:noto-serif-tc',
+      family: 'Noto Serif TC',
+      script: 'cjk',
+      weights: FULL_CLOUD_WEIGHTS,
+      googleFontsUrl: 'https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@300;400;500;600;700&display=swap',
+    }),
+    Object.freeze({
+      id: 'gf:lxgw-wenkai-tc',
+      family: 'LXGW WenKai TC',
+      script: 'cjk',
+      weights: Object.freeze(['300', '400', '700']),
+      googleFontsUrl: 'https://fonts.googleapis.com/css2?family=LXGW+WenKai+TC:wght@300;400;700&display=swap',
+    }),
+    Object.freeze({
+      id: 'gf:lxgw-wenkai-mono-tc',
+      family: 'LXGW WenKai Mono TC',
+      script: 'cjk',
+      weights: Object.freeze(['300', '400', '700']),
+      googleFontsUrl: 'https://fonts.googleapis.com/css2?family=LXGW+WenKai+Mono+TC:wght@300;400;700&display=swap',
+    }),
+    Object.freeze({
+      id: 'gf:noto-sans-sc',
+      family: 'Noto Sans SC',
+      script: 'cjk',
+      weights: FULL_CLOUD_WEIGHTS,
+      googleFontsUrl: 'https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@300;400;500;600;700&display=swap',
+    }),
+    Object.freeze({
+      id: 'gf:noto-sans-jp',
+      family: 'Noto Sans JP',
+      script: 'cjk',
+      weights: FULL_CLOUD_WEIGHTS,
+      googleFontsUrl: 'https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@300;400;500;600;700&display=swap',
+    }),
+    Object.freeze({
+      id: 'gf:noto-serif-jp',
+      family: 'Noto Serif JP',
+      script: 'cjk',
+      weights: FULL_CLOUD_WEIGHTS,
+      googleFontsUrl: 'https://fonts.googleapis.com/css2?family=Noto+Serif+JP:wght@300;400;500;600;700&display=swap',
+    }),
+    Object.freeze({
+      id: 'gf:zen-maru-gothic',
+      family: 'Zen Maru Gothic',
+      script: 'cjk',
+      weights: Object.freeze(['300', '400', '500', '700']),
+      googleFontsUrl: 'https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@300;400;500;700&display=swap',
+    }),
+    Object.freeze({
+      id: 'gf:noto-sans-kr',
+      family: 'Noto Sans KR',
+      script: 'cjk',
+      weights: FULL_CLOUD_WEIGHTS,
+      googleFontsUrl: 'https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;600;700&display=swap',
     }),
   ]);
 
@@ -91,6 +165,15 @@
     CLOUD_GOOGLE_FONT_BY_ID[font.id.toLowerCase()] = font;
     CLOUD_GOOGLE_FONT_BY_FAMILY[font.family.toLowerCase()] = font;
   });
+
+  function getCloudGoogleFontsByScript(script) {
+    if (script !== 'cjk' && script !== 'latin') {
+      return CLOUD_GOOGLE_FONTS;
+    }
+    return CLOUD_GOOGLE_FONTS.filter(function (font) {
+      return font.script === script;
+    });
+  }
 
   function getCloudGoogleFont(nameOrId) {
     if (typeof nameOrId !== 'string') return null;
@@ -122,6 +205,18 @@
   var WHATS_NEW_PAGE = 'whats-new.html';
   var WHATS_NEW_PENDING_KEY = 'whatsNewPendingVersion';
   var WHATS_NEW_SEEN_KEY = 'whatsNewSeenVersion';
+  var BADGE_OFF_TEXT = 'OFF';
+  var BADGE_OFF_BG = '#a9471d';
+  var BADGE_OFF_FG = '#ffffff';
+  var GLOBAL_STORAGE_KEYS = Object.freeze([
+    STORAGE_KEYS.SELECTED_FONT,
+    STORAGE_KEYS.SELECTED_FONT_ID,
+    STORAGE_KEYS.CLOUD_FONT_WEIGHT,
+    STORAGE_KEYS.IS_ENABLED,
+    STORAGE_KEYS.FONT_MODE,
+    STORAGE_KEYS.ADVANCED_FONT_CONFIG,
+    STORAGE_KEYS.UI_LANGUAGE,
+  ]);
   var MAX_SYNC_ITEMS = 512;
   var CORE_SYNC_RESERVE = 10;
 
@@ -155,8 +250,6 @@
     SYNC_TAB_BADGE: 'syncTabBadge',
     GET_TAB_INCOGNITO_STATE: 'getTabIncognitoState',
     SYNC_TAB_INCOGNITO_STATE: 'syncTabIncognitoState',
-    GET_CACHED_FONT_SLOTS: 'getCachedFontSlots',
-    SET_CACHED_FONT_SLOTS: 'setCachedFontSlots',
   });
 
   // Only match the three Unicode Private Use Area blocks.
@@ -228,13 +321,91 @@
     return best;
   }
 
-  function resolveActiveCloudFontFromConfig(config) {
+  function getActiveCloudGoogleFonts(config) {
     var src = config && typeof config === 'object' ? config : {};
+    var result = [];
+    var seen = new Set();
+    function add(font) {
+      if (font && !seen.has(font.id)) {
+        seen.add(font.id);
+        result.push(font);
+      }
+    }
     if (normalizeFontMode(src.fontMode) === FONT_MODE_ADVANCED) {
       var cfg = createAdvancedFontConfig(src.advancedFontConfig);
-      return resolveCloudGoogleFont(cfg.latinFont, cfg.latinFontId);
+      add(resolveCloudGoogleFont(cfg.latinFont, cfg.latinFontId));
+      add(resolveCloudGoogleFont(cfg.cjkFont, cfg.cjkFontId));
+      return result;
     }
-    return resolveCloudGoogleFont(src.selectedFont, src.selectedFontId);
+    add(resolveCloudGoogleFont(src.selectedFont, src.selectedFontId));
+    return result;
+  }
+
+  function resolveActiveCloudFontFromConfig(config) {
+    var active = getActiveCloudGoogleFonts(config);
+    return active.length ? active[0] : null;
+  }
+
+  function getBrowserLocale(navObj, chromeObj) {
+    var lang = '';
+    if (chromeObj && chromeObj.i18n && typeof chromeObj.i18n.getUILanguage === 'function') {
+      lang = chromeObj.i18n.getUILanguage() || '';
+    }
+    if (!lang && navObj) {
+      lang = (navObj.languages && navObj.languages[0]) || navObj.language || '';
+    }
+    return /^zh/i.test(lang) ? 'zh-Hant' : 'en';
+  }
+
+  function fetchSystemFontList(chromeApi, callback) {
+    if (!chromeApi || !chromeApi.fontSettings || typeof chromeApi.fontSettings.getFontList !== 'function') {
+      callback([]);
+      return;
+    }
+    chromeApi.fontSettings.getFontList(function (fonts) {
+      if (chromeApi.runtime && chromeApi.runtime.lastError) {
+        callback([], chromeApi.runtime.lastError);
+        return;
+      }
+      var list = Array.isArray(fonts) ? fonts : [];
+      var deduped = [];
+      var seen = new Set();
+      for (var i = 0; i < list.length; i++) {
+        var f = list[i];
+        if (!f || !f.displayName) continue;
+        var key = String(f.displayName) + '\0' + String(f.fontId || '');
+        if (seen.has(key)) continue;
+        seen.add(key);
+        deduped.push({ displayName: f.displayName, fontId: f.fontId || f.displayName });
+      }
+      callback(deduped, null);
+    });
+  }
+
+  function openExtensionTab(chromeApi, url) {
+    if (chromeApi && chromeApi.tabs && typeof chromeApi.tabs.create === 'function') {
+      var p = chromeApi.tabs.create({ url: url });
+      if (p && typeof p.catch === 'function') p.catch(function () {});
+      return;
+    }
+    if (typeof window !== 'undefined' && typeof window.open === 'function') {
+      window.open(url, '_blank', 'noopener,noreferrer');
+    }
+  }
+
+  function openOptionsPage(chromeApi) {
+    if (chromeApi && chromeApi.runtime && typeof chromeApi.runtime.openOptionsPage === 'function') {
+      chromeApi.runtime.openOptionsPage();
+      return;
+    }
+    var url = chromeApi && chromeApi.runtime && typeof chromeApi.runtime.getURL === 'function'
+      ? chromeApi.runtime.getURL('options.html')
+      : 'options.html';
+    openExtensionTab(chromeApi, url);
+  }
+
+  function openFeedbackUrl(chromeApi) {
+    openExtensionTab(chromeApi, FEEDBACK_URL);
   }
 
   function createAdvancedFontConfig(config) {
@@ -447,7 +618,7 @@
     var ownHost = addKey(ownCandidate);
 
     var topHost = null;
-    if (topLocationSafeHost) {
+    if (topLocationSafeHost && String(topLocationSafeHost).trim().toLowerCase() !== 'null') {
       var candidateUrl = /^https?:\/\//i.test(topLocationSafeHost)
         ? topLocationSafeHost
         : 'https://' + topLocationSafeHost;
@@ -660,128 +831,16 @@
     return defaultInFlightProbes;
   }
 
-  function normalizeSlotResult(raw) {
-    if (!raw || typeof raw !== 'object') return null;
-    if (typeof raw.regular !== 'boolean' &&
-        typeof raw.bold !== 'boolean' &&
-        typeof raw.italic !== 'boolean' &&
-        typeof raw.boldItalic !== 'boolean') {
-      return null;
-    }
-    var normalized = {
-      bold: Boolean(raw.bold),
-      italic: Boolean(raw.italic),
-      boldItalic: Boolean(raw.boldItalic),
-    };
-    if (typeof raw.regular === 'boolean') {
-      normalized.regular = raw.regular;
-    }
-    return normalized;
-  }
-
-  function resolveProbeRuntimeApi(optionsOrRuntime) {
-    if (optionsOrRuntime === false) {
-      return null;
-    }
-    if (optionsOrRuntime && typeof optionsOrRuntime === 'object') {
-      if (optionsOrRuntime.useRuntimeCache === false) {
-        return null;
-      }
-      if (optionsOrRuntime.runtime && typeof optionsOrRuntime.runtime.sendMessage === 'function') {
-        return optionsOrRuntime.runtime;
-      }
-      if (typeof optionsOrRuntime.sendMessage === 'function') {
-        return optionsOrRuntime;
-      }
-      if (optionsOrRuntime.useRuntimeCache === true) {
-        return typeof chrome !== 'undefined' && chrome && chrome.runtime &&
-          chrome.runtime.id && typeof chrome.runtime.sendMessage === 'function'
-          ? chrome.runtime
-          : null;
-      }
-    }
-    if (typeof chrome !== 'undefined' && chrome && chrome.runtime &&
-        chrome.runtime.id && typeof chrome.runtime.sendMessage === 'function') {
-      return chrome.runtime;
-    }
-    return null;
-  }
-
-  function queryRuntimeSlotCache(runtimeApi, key) {
-    return new Promise(function (resolve) {
-      var settled = false;
-      var timer = typeof setTimeout === 'function'
-        ? setTimeout(function () {
-            finish(null);
-          }, 150)
-        : null;
-      function finish(slots) {
-        if (settled) return;
-        settled = true;
-        if (timer !== null && typeof clearTimeout === 'function') {
-          clearTimeout(timer);
-        }
-        resolve(slots);
-      }
-      try {
-        var maybePromise = runtimeApi.sendMessage(
-          { action: MSG_ACTIONS.GET_CACHED_FONT_SLOTS, key: key },
-          function (resp) {
-            try {
-              void runtimeApi.lastError;
-            } catch (_e) {}
-            finish(normalizeSlotResult(resp && resp.slots));
-          }
-        );
-        if (maybePromise && typeof maybePromise.then === 'function') {
-          maybePromise.then(
-            function (resp) {
-              finish(normalizeSlotResult(resp && resp.slots));
-            },
-            function () {
-              finish(null);
-            }
-          );
-        }
-      } catch (_e) {
-        finish(null);
-      }
-    });
-  }
-
-  function storeRuntimeSlotCache(runtimeApi, key, slots) {
-    if (!runtimeApi || typeof runtimeApi.sendMessage !== 'function') return;
-    try {
-      var maybePromise = runtimeApi.sendMessage(
-        {
-          action: MSG_ACTIONS.SET_CACHED_FONT_SLOTS,
-          key: key,
-          slots: slots,
-        },
-        function () {
-          try {
-            void runtimeApi.lastError;
-          } catch (_e) {}
-        }
-      );
-      if (maybePromise && typeof maybePromise.catch === 'function') {
-        maybePromise.catch(function () {});
-      }
-    } catch (_e) {
-      // Ignore messaging failures when background context is unavailable.
-    }
-  }
-
-  function probeLocalFontSlots(displayName, fontId, cacheMap, optionsOrRuntime) {
+  function probeLocalFontSlots(displayName, fontId, cacheMap) {
     var rawKey = String(displayName || '') + '\0' + String(fontId || '');
     var normKey = normalizeFontPairKey(displayName, fontId);
-    if (cacheMap && (cacheMap.has(rawKey) || cacheMap.has(normKey))) {
-      return Promise.resolve(cacheMap.get(rawKey) || cacheMap.get(normKey));
+    if (cacheMap && (cacheMap.has(normKey) || cacheMap.has(rawKey))) {
+      return Promise.resolve(cacheMap.get(normKey) || cacheMap.get(rawKey));
     }
     if (typeof FontFace !== 'function' || (!displayName && !fontId) || normKey === '\0') {
       var empty = { bold: false, italic: false, boldItalic: false };
       if (cacheMap && (displayName || fontId)) {
-        setBoundedSlotCache(cacheMap, rawKey, empty);
+        setBoundedSlotCache(cacheMap, normKey, empty);
       }
       return Promise.resolve(empty);
     }
@@ -791,52 +850,26 @@
       return inFlightMap.get(normKey);
     }
 
-    var runtimeApi = resolveProbeRuntimeApi(optionsOrRuntime);
-
-    function saveSlotToCallerCache(slots) {
-      if (!cacheMap) return;
-      setBoundedSlotCache(cacheMap, rawKey, slots);
-      if (normKey !== rawKey) {
-        setBoundedSlotCache(cacheMap, normKey, slots);
-      }
-    }
-
-    function runLocalProbe() {
-      if (cacheMap && (cacheMap.has(rawKey) || cacheMap.has(normKey))) {
-        return Promise.resolve(cacheMap.get(rawKey) || cacheMap.get(normKey));
-      }
-      var candidates = buildLocalFontCandidates(displayName, fontId);
-      return Promise.all([
-        probeSlotFontFace(candidates.regular, { weight: 'normal', style: 'normal' }),
-        probeSlotFontFace(candidates.bold, { weight: '700', style: 'normal' }),
-        probeSlotFontFace(candidates.italic, { weight: 'normal', style: 'italic' }),
-        probeSlotFontFace(candidates.boldItalic, { weight: '700', style: 'italic' }),
-      ]).then(function (results) {
+    var candidates = buildLocalFontCandidates(displayName, fontId);
+    var probePromise = Promise.all([
+      probeSlotFontFace(candidates.regular, { weight: 'normal', style: 'normal' }),
+      probeSlotFontFace(candidates.bold, { weight: '700', style: 'normal' }),
+      probeSlotFontFace(candidates.italic, { weight: 'normal', style: 'italic' }),
+      probeSlotFontFace(candidates.boldItalic, { weight: '700', style: 'italic' }),
+    ]).then(
+      function (results) {
         var slots = {
           regular: Boolean(results[0]),
           bold: Boolean(results[1]),
           italic: Boolean(results[2]),
           boldItalic: Boolean(results[3]),
         };
-        saveSlotToCallerCache(slots);
-        if (runtimeApi) {
-          storeRuntimeSlotCache(runtimeApi, normKey, slots);
-        }
-        return slots;
-      });
-    }
-
-    var probePromise = (runtimeApi
-      ? queryRuntimeSlotCache(runtimeApi, normKey).then(function (cachedSlots) {
-          if (cachedSlots) {
-            saveSlotToCallerCache(cachedSlots);
-            return cachedSlots;
+        if (cacheMap) {
+          setBoundedSlotCache(cacheMap, normKey, slots);
+          if (rawKey !== normKey) {
+            setBoundedSlotCache(cacheMap, rawKey, slots);
           }
-          return runLocalProbe();
-        })
-      : runLocalProbe()
-    ).then(
-      function (slots) {
+        }
         inFlightMap.delete(normKey);
         return slots;
       },
@@ -924,24 +957,38 @@
       var latinSlots = slots.latinSlots || null;
       var hasCjk = Boolean(cfg.cjkFont || cfg.cjkFontId);
       var hasLatin = Boolean(cfg.latinFont || cfg.latinFontId);
+      var cloudCjk = hasCjk ? resolveCloudGoogleFont(cfg.cjkFont, cfg.cjkFontId) : null;
       var cloudLatin = hasLatin ? resolveCloudGoogleFont(cfg.latinFont, cfg.latinFontId) : null;
       var stack = [];
-      if (hasCjk) {
-        pushFontFamily(stack, cjkFamily || CJK_FONT_FAMILY);
-      }
-      if (hasLatin) {
+      if (cloudCjk && hasLatin) {
+        // Put the Latin slot before an unrestricted Cloud CJK font so Latin glyphs stay isolated.
         pushFontFamily(stack, cloudLatin ? cloudLatin.family : (latinFamily || LATIN_FONT_FAMILY));
-      }
-      if (hasLatin && !cloudLatin && latinSlots && latinSlots.regular === false) {
-        pushFontFamily(stack, cfg.latinFont);
-        if (cfg.latinFontId && cfg.latinFontId.toLowerCase().indexOf(CLOUD_GOOGLE_FONT_PREFIX) !== 0) {
-          pushFontFamily(stack, cfg.latinFontId);
+        if (!cloudLatin && latinSlots && latinSlots.regular === false) {
+          pushFontFamily(stack, cfg.latinFont);
+          if (cfg.latinFontId && cfg.latinFontId.toLowerCase().indexOf(CLOUD_GOOGLE_FONT_PREFIX) !== 0) {
+            pushFontFamily(stack, cfg.latinFontId);
+          }
         }
-      }
-      if (hasCjk && (hasLatin || (cjkSlots && cjkSlots.regular === false))) {
-        pushFontFamily(stack, cfg.cjkFont);
-        if (cfg.cjkFontId && cfg.cjkFontId.toLowerCase().indexOf(CLOUD_GOOGLE_FONT_PREFIX) !== 0) {
-          pushFontFamily(stack, cfg.cjkFontId);
+        pushFontFamily(stack, cloudCjk.family);
+      } else {
+        if (hasCjk) {
+          pushFontFamily(stack, cloudCjk ? cloudCjk.family : (cjkFamily || CJK_FONT_FAMILY));
+        }
+        if (hasLatin) {
+          pushFontFamily(stack, cloudLatin ? cloudLatin.family : (latinFamily || LATIN_FONT_FAMILY));
+        }
+        if (hasLatin && !cloudLatin && latinSlots && latinSlots.regular === false) {
+          pushFontFamily(stack, cfg.latinFont);
+          if (cfg.latinFontId && cfg.latinFontId.toLowerCase().indexOf(CLOUD_GOOGLE_FONT_PREFIX) !== 0) {
+            pushFontFamily(stack, cfg.latinFontId);
+          }
+        }
+        // Only fall back to local CJK family name when local() probing confirms regular missed.
+        if (hasCjk && !cloudCjk && cjkSlots && cjkSlots.regular === false) {
+          pushFontFamily(stack, cfg.cjkFont);
+          if (cfg.cjkFontId && cfg.cjkFontId.toLowerCase().indexOf(CLOUD_GOOGLE_FONT_PREFIX) !== 0) {
+            pushFontFamily(stack, cfg.cjkFontId);
+          }
         }
       }
       stack.push(FALLBACK_STACK);
@@ -1047,14 +1094,17 @@
       sysOptionNodes.push(opt);
     }
     if (includeCloudFonts) {
+      var cloudFilter = o.cloudFilter === 'cjk' || o.cloudFilter === 'latin' ? o.cloudFilter : 'all';
+      var cloudFonts = getCloudGoogleFontsByScript(cloudFilter);
       var cloudOptionNodes = [];
-      for (var c = 0; c < CLOUD_GOOGLE_FONTS.length; c++) {
-        var cf = CLOUD_GOOGLE_FONTS[c];
+      for (var c = 0; c < cloudFonts.length; c++) {
+        var cf = cloudFonts[c];
         var cOpt = doc.createElement('option');
         cOpt.value = cf.family;
         cOpt.textContent = cf.family;
         cOpt.dataset.fontId = cf.id;
         cOpt.dataset.cloudFont = '1';
+        if (cf.script) cOpt.dataset.cloudScript = cf.script;
         cloudOptionNodes.push(cOpt);
       }
       appendOptionGroup(o.cloudGroupLabel || 'Cloud Fonts (Google Fonts)', cloudOptionNodes);
@@ -1081,15 +1131,16 @@
     } else if (storedFontId) {
       matchIdx = options.findIndex(function (optNode) {
         if (optNode.dataset && optNode.dataset.cloudFont === '1') return false;
-        return optNode.value === storedName || (optNode.dataset && optNode.dataset.fontId === storedFontId);
+        return Boolean(storedName && optNode.value === storedName) ||
+          Boolean(optNode.dataset && optNode.dataset.fontId === storedFontId);
       });
     } else {
       matchIdx = options.findIndex(function (optNode) {
-        return optNode.dataset && optNode.dataset.cloudFont !== '1' && optNode.value === storedName;
+        return optNode.dataset && optNode.dataset.cloudFont !== '1' && Boolean(storedName && optNode.value === storedName);
       });
       if (matchIdx === -1) {
         matchIdx = options.findIndex(function (optNode) {
-          return optNode.value === storedName;
+          return Boolean(storedName && optNode.value === storedName);
         });
       }
     }
@@ -1106,7 +1157,12 @@
     missingOpt.dataset.fontId = storedFontId || labelName;
     missingOpt.dataset.unavailable = '1';
     missingOpt.textContent = (o.unavailableLabel || '{font} (Not installed on this device)').replace('{font}', labelName);
-    selectEl.add(missingOpt, selectEl.options.length > 1 ? selectEl.options[1] : null);
+    // Insert right after defaultOpt at select root so HTMLSelectElement.add never puts it inside an <optgroup>.
+    if (typeof selectEl.insertBefore === 'function' && selectEl.children && selectEl.children.length > 1) {
+      selectEl.insertBefore(missingOpt, selectEl.children[1]);
+    } else {
+      selectEl.add(missingOpt, selectEl.options.length > 1 ? selectEl.options[1] : null);
+    }
     selectEl.selectedIndex = 1;
     selectEl.value = labelName;
   }
@@ -1187,6 +1243,10 @@
     WHATS_NEW_PAGE: WHATS_NEW_PAGE,
     WHATS_NEW_PENDING_KEY: WHATS_NEW_PENDING_KEY,
     WHATS_NEW_SEEN_KEY: WHATS_NEW_SEEN_KEY,
+    BADGE_OFF_TEXT: BADGE_OFF_TEXT,
+    BADGE_OFF_BG: BADGE_OFF_BG,
+    BADGE_OFF_FG: BADGE_OFF_FG,
+    GLOBAL_STORAGE_KEYS: GLOBAL_STORAGE_KEYS,
     MAX_SYNC_ITEMS: MAX_SYNC_ITEMS,
     CORE_SYNC_RESERVE: CORE_SYNC_RESERVE,
     CJK_FONT_FAMILY: CJK_FONT_FAMILY,
@@ -1203,7 +1263,14 @@
     normalizeFontMode: normalizeFontMode,
     normalizeCloudFontWeight: normalizeCloudFontWeight,
     resolveEffectiveCloudFontWeight: resolveEffectiveCloudFontWeight,
+    getActiveCloudGoogleFonts: getActiveCloudGoogleFonts,
     resolveActiveCloudFontFromConfig: resolveActiveCloudFontFromConfig,
+    getCloudGoogleFontsByScript: getCloudGoogleFontsByScript,
+    getBrowserLocale: getBrowserLocale,
+    fetchSystemFontList: fetchSystemFontList,
+    openExtensionTab: openExtensionTab,
+    openOptionsPage: openOptionsPage,
+    openFeedbackUrl: openFeedbackUrl,
     createAdvancedFontConfig: createAdvancedFontConfig,
     createSiteFontRule: createSiteFontRule,
     isSiteFontRuleEmpty: isSiteFontRuleEmpty,

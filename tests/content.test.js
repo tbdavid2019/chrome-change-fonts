@@ -130,7 +130,7 @@ test('Three-Signal icon pipeline preserves PUA, Material/Fluent icons, and ::bef
         if (text === 'tv' || text === 'mic' || text === 'google_logo play') {
           return { width: 24 };
         }
-        if (text.includes('\u200C')) {
+        if (text.length > 1 && text.includes('\u200C')) {
           return { width: 40 };
         }
       }
@@ -499,7 +499,7 @@ test('Long >40-char ligatures, Wingdings runs, and input button values are prote
       if (font.includes('Material Symbols') && text === 'signal_cellular_connected_no_internet_4_bar') {
         return { width: 24 };
       }
-      if (font.includes('Material Symbols') && text.includes('\u200C')) {
+      if (font.includes('Material Symbols') && text.length > 1 && text.includes('\u200C')) {
         return { width: 400 };
       }
       return { width: text.replace(/\u200C/g, '').length * 10 };
@@ -573,7 +573,7 @@ test('Second face of same family after timeout triggers rescan and PiP pending e
     measureText(font, text) {
       if (font.includes('BrandLig') && faceB.status === 'loaded') {
         if (text === 'badge') return { width: 20 };
-        if (text.includes('\u200C')) return { width: 50 };
+        if (text.length > 1 && text.includes('\u200C')) return { width: 50 };
       }
       return { width: text.replace(/\u200C/g, '').length * 10 };
     },

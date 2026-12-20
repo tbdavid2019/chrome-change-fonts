@@ -3,102 +3,15 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>網站規則管理 - 改字體 333</title>
+  <title>網站規則 - 改字體 333</title>
+  <link rel="stylesheet" href="tokens.css">
   <style>
-    :root {
-      color-scheme: light dark;
-      font-family: 'JetBrains Mono', 'Gen Jyuu Gothic', 'Noto Sans TC', system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-
-      --saffron: #ffb010;
-      --deep-blue: #17324d;
-      --deep-blue-dark: #0f2337;
-      --clay: #a9471d;
-      --clay-dark: #8f3511;
-      --warm-cream: #fff9e8;
-      --canvas: #fff0cc;
-      --ink: #2b251a;
-
-      --bg-page: var(--canvas);
-      --card-bg: var(--warm-cream);
-      --card-elevated: #fffefa;
-      --card-muted: #fcf4e0;
-
-      --border-subtle: #e2cca0;
-      --border-default: #d6bc7c;
-      --border-strong: #a48645;
-      --border-focus: var(--deep-blue);
-
-      --text-main: var(--ink);
-      --text-muted: #594e36;
-      --text-heading: var(--deep-blue-dark);
-
-      --badge-bg: #ffe499;
-      --badge-text: var(--deep-blue-dark);
-      --badge-border: #d6bc7c;
-
-      --btn-primary-bg: var(--deep-blue);
-      --btn-primary-text: #ffffff;
-      --btn-danger-bg: var(--card-muted);
-      --btn-danger-text: var(--clay-dark);
-      --btn-danger-border: #c9ab69;
-
-      --input-bg: #fffefa;
-      --input-border: #947530;
-      --input-text: var(--ink);
-
-      --status-active: #1b5329;
-      --status-error: #8f3511;
-      --shadow-sm: 0 2px 8px rgba(43, 37, 26, 0.08);
-      --focus-ring: 0 0 0 2px var(--card-bg), 0 0 0 4px var(--border-focus);
-    }
-
-    @media (prefers-color-scheme: dark) {
-      :root {
-        --bg-page: #0c1927;
-        --card-bg: #13273c;
-        --card-elevated: #1b3450;
-        --card-muted: #172e47;
-
-        --border-subtle: #24415f;
-        --border-default: #2b4a6b;
-        --border-strong: #3e6a98;
-        --border-focus: var(--saffron);
-
-        --text-main: #fff9e8;
-        --text-muted: #cbd5e1;
-        --text-heading: var(--saffron);
-
-        --badge-bg: #1b3450;
-        --badge-text: var(--saffron);
-        --badge-border: #3e6a98;
-
-        --btn-primary-bg: var(--saffron);
-        --btn-primary-text: #0c1927;
-        --btn-danger-bg: #1b3450;
-        --btn-danger-text: #f08354;
-        --btn-danger-border: #3e6a98;
-
-        --input-bg: #1b3450;
-        --input-border: #548bc4;
-        --input-text: #fff9e8;
-
-        --status-active: #6ee7b7;
-        --status-error: #f87171;
-        --shadow-sm: 0 2px 10px rgba(0, 0, 0, 0.35);
-        --focus-ring: 0 0 0 2px var(--card-bg), 0 0 0 4px var(--border-focus);
-      }
-    }
-
-    *, *::before, *::after {
-      box-sizing: border-box;
-    }
-
     body {
       margin: 0;
-      padding: 24px 16px 40px;
+      padding: 24px 16px 48px;
       background: var(--bg-page);
       color: var(--text-main);
-      -webkit-font-smoothing: antialiased;
+      line-height: 1.5;
     }
 
     .page-shell {
@@ -117,9 +30,8 @@
       flex-wrap: wrap;
       background: var(--card-bg);
       border: 1px solid var(--border-default);
-      border-radius: 14px;
+      border-radius: var(--radius-xl);
       padding: 14px 18px;
-      box-shadow: var(--shadow-sm);
     }
 
     .brand-group {
@@ -133,15 +45,23 @@
       align-items: center;
       justify-content: center;
       background: var(--saffron);
-      color: #0c1927;
+      color: var(--brand-badge-text);
       font-size: 12px;
       font-weight: 800;
       padding: 4px 8px;
-      border-radius: 6px;
-      border: 1.5px solid var(--deep-blue-dark);
+      border-radius: var(--radius-sm);
+      border: 1.5px solid var(--brand-badge-text);
+      line-height: 1;
+      letter-spacing: 0.05em;
     }
 
-    .top-header h1 {
+    @media (prefers-color-scheme: dark) {
+      .brand-badge {
+        border-color: var(--saffron);
+      }
+    }
+
+    h1 {
       margin: 0;
       font-size: 20px;
       color: var(--text-heading);
@@ -151,6 +71,7 @@
       display: flex;
       align-items: center;
       gap: 8px;
+      flex-wrap: wrap;
     }
 
     .pill-btn {
@@ -158,21 +79,39 @@
       align-items: center;
       justify-content: center;
       border: 1.5px solid var(--border-strong);
-      border-radius: 999px;
-      padding: 6px 14px;
-      font-size: 13px;
+      border-radius: var(--radius-pill);
+      padding: 5px 12px;
+      min-height: 30px;
+      font-family: inherit;
+      font-size: 12px;
       font-weight: 700;
-      cursor: pointer;
       text-decoration: none;
+      cursor: pointer;
       background: var(--card-elevated);
       color: var(--text-heading);
-      min-height: 34px;
+      transition: background-color 0.15s ease, border-color 0.15s ease, transform 0.1s ease;
     }
 
     .pill-btn:hover {
-      background: var(--saffron);
-      color: #0c1927;
-      border-color: var(--saffron);
+      background: var(--saffron-light);
+    }
+
+    @media (prefers-color-scheme: dark) {
+      .pill-btn:hover {
+        background: var(--card-muted);
+      }
+    }
+
+    .pill-btn:active {
+      transform: scale(0.97);
+    }
+
+    .pill-btn:focus-visible,
+    .btn:focus-visible,
+    input:focus-visible,
+    select:focus-visible {
+      outline: none;
+      box-shadow: var(--focus-ring);
     }
 
     .status-banner {
@@ -181,30 +120,29 @@
       justify-content: space-between;
       gap: 10px;
       flex-wrap: wrap;
-      background: var(--card-bg);
-      border: 1px solid var(--border-default);
-      border-radius: 10px;
-      padding: 10px 14px;
-      font-size: 13px;
+      font-size: 12.5px;
       color: var(--text-muted);
+      background: var(--card-bg);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 8px 14px;
     }
 
     .status-msg.is-ok {
       color: var(--status-active);
-      font-weight: 600;
+      font-weight: 700;
     }
 
     .status-msg.is-error {
       color: var(--status-error);
-      font-weight: 600;
+      font-weight: 700;
     }
 
     .card {
       background: var(--card-bg);
       border: 1px solid var(--border-default);
-      border-radius: 14px;
+      border-radius: var(--radius-xl);
       padding: 16px 18px;
-      box-shadow: var(--shadow-sm);
       display: flex;
       flex-direction: column;
       gap: 12px;
@@ -222,11 +160,12 @@
       display: flex;
       align-items: center;
       gap: 8px;
+      min-width: 0;
     }
 
-    .card-title-row h2 {
+    h2 {
       margin: 0;
-      font-size: 17px;
+      font-size: 15.5px;
       color: var(--text-heading);
     }
 
@@ -234,36 +173,65 @@
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      padding: 2px 9px;
-      border-radius: 999px;
-      font-size: 12px;
-      font-weight: 700;
+      min-width: 24px;
+      padding: 2px 8px;
+      border-radius: var(--radius-pill);
       background: var(--badge-bg);
       color: var(--badge-text);
-      border: 1px solid var(--badge-border);
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .search-input {
+      max-width: 240px;
+    }
+
+    @media (max-width: 600px) {
+      .search-input {
+        max-width: none;
+        width: 100%;
+      }
+      .card-header .btn-danger {
+        width: 100%;
+      }
     }
 
     .row-form {
       display: flex;
-      align-items: center;
-      gap: 8px;
       flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
     }
 
+    .row-form input[type="text"],
+    .row-form input[type="search"] {
+      flex: 1;
+      min-width: 170px;
+    }
+
+    /* Flat subtle surface inside card to avoid heavy nested borders */
     .grid-form {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
-      gap: 10px;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px 12px;
       background: var(--card-muted);
-      border: 1px solid var(--border-default);
-      border-radius: 10px;
+      border-top: 1px solid var(--border-subtle);
+      border-bottom: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
       padding: 12px;
+    }
+
+    @media (max-width: 640px) {
+      .grid-form {
+        grid-template-columns: 1fr;
+      }
     }
 
     .field {
       display: flex;
       flex-direction: column;
-      gap: 5px;
+      gap: 4px;
+      min-width: 0;
     }
 
     .field[hidden] {
@@ -271,49 +239,66 @@
     }
 
     .field label {
-      font-size: 12.5px;
+      font-size: 12px;
       font-weight: 700;
-      color: var(--text-main);
+      color: var(--text-heading);
     }
 
     input[type="text"],
     input[type="search"],
     select {
       width: 100%;
-      padding: 8px 10px;
-      border-radius: 8px;
+      min-height: 34px;
       border: 1.5px solid var(--input-border);
+      border-radius: var(--radius-md);
+      padding: 6px 10px;
+      font-family: inherit;
+      font-size: 13px;
       background: var(--input-bg);
       color: var(--input-text);
-      font-size: 13.5px;
-      font-family: inherit;
-      min-height: 36px;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
     }
 
-    .row-form input[type="text"],
-    .row-form input[type="search"] {
-      flex: 1;
-      min-width: 180px;
-    }
-
-    input:focus-visible,
-    select:focus-visible,
-    button:focus-visible,
-    a:focus-visible {
-      outline: none;
-      box-shadow: var(--focus-ring);
+    select:disabled {
+      background: var(--input-disabled-bg);
+      color: var(--input-disabled-text);
+      cursor: not-allowed;
     }
 
     .btn {
-      border: 1px solid var(--btn-danger-border);
-      border-radius: 8px;
-      padding: 7px 14px;
-      font-size: 13px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 34px;
+      padding: 6px 12px;
+      border-radius: var(--radius-md);
+      border: 1.5px solid var(--border-strong);
+      font-family: inherit;
+      font-size: 12.5px;
       font-weight: 700;
       cursor: pointer;
-      min-height: 36px;
       background: var(--card-elevated);
       color: var(--text-heading);
+      transition: background-color 0.15s ease, border-color 0.15s ease, transform 0.1s ease;
+    }
+
+    .btn:hover:not(:disabled) {
+      background: var(--saffron-light);
+    }
+
+    @media (prefers-color-scheme: dark) {
+      .btn:hover:not(:disabled) {
+        background: var(--card-bg);
+      }
+    }
+
+    .btn:active:not(:disabled) {
+      transform: scale(0.97);
+    }
+
+    .btn:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
     }
 
     .btn-primary {
@@ -322,16 +307,25 @@
       border-color: var(--btn-primary-bg);
     }
 
+    .btn-primary:hover:not(:disabled) {
+      background: var(--btn-primary-hover-bg);
+      border-color: var(--btn-primary-hover-bg);
+    }
+
     .btn-danger {
-      background: var(--btn-danger-bg);
+      background: var(--btn-reset-bg);
       color: var(--btn-danger-text);
       border-color: var(--btn-danger-border);
     }
 
+    .btn-danger:hover:not(:disabled) {
+      background: var(--btn-danger-hover-bg);
+    }
+
     .btn-sm {
+      min-height: 28px;
       padding: 4px 10px;
       font-size: 12px;
-      min-height: 28px;
     }
 
     .form-actions {
@@ -339,6 +333,7 @@
       display: flex;
       gap: 8px;
       justify-content: flex-end;
+      padding-top: 2px;
     }
 
     .site-list {
@@ -357,28 +352,33 @@
       gap: 10px;
       flex-wrap: wrap;
       background: var(--card-elevated);
-      border: 1px solid var(--border-subtle);
-      border-radius: 10px;
-      padding: 10px 12px;
+      border: 1px solid var(--border-default);
+      border-radius: var(--radius-md);
+      padding: 9px 12px;
+      transition: border-color 0.15s ease, background-color 0.15s ease;
+    }
+
+    .site-item.is-editing {
+      border-color: var(--border-focus);
+      box-shadow: 0 0 0 2px var(--border-focus);
     }
 
     .site-meta {
       display: flex;
       flex-direction: column;
-      gap: 3px;
+      gap: 2px;
       min-width: 0;
-      flex: 1;
     }
 
     .site-host {
-      font-size: 14px;
       font-weight: 700;
+      font-size: 13.5px;
       color: var(--text-heading);
       word-break: break-all;
     }
 
     .site-detail {
-      font-size: 12.5px;
+      font-size: 12px;
       color: var(--text-muted);
       word-break: break-word;
     }
@@ -394,10 +394,10 @@
       margin: 0;
       padding: 14px;
       text-align: center;
-      font-size: 13px;
+      font-size: 12.5px;
       color: var(--text-muted);
       background: var(--card-muted);
-      border-radius: 10px;
+      border-radius: var(--radius-md);
       border: 1px dashed var(--border-default);
     }
 
@@ -412,16 +412,17 @@
     <header class="top-header">
       <div class="brand-group">
         <span class="brand-badge" aria-hidden="true">333</span>
-        <h1 id="optionsHeading">網站規則管理</h1>
+        <h1 id="optionsHeading">網站規則</h1>
       </div>
       <div class="header-actions">
+        <a class="pill-btn" id="optionsWhatsNewLink" href="whats-new.html">更新說明</a>
         <a class="pill-btn" id="optionsFeedbackLink" href="https://david888.com/contact" target="_blank" rel="noopener noreferrer">意見反應</a>
-        <button type="button" class="pill-btn" id="optionsLangToggle">EN</button>
+        <button type="button" class="pill-btn" id="optionsLangToggle" aria-label="切換介面語言到英文">EN</button>
       </div>
     </header>
 
     <div class="status-banner">
-      <span class="status-msg" id="optionsStatusMsg">已同步設定。</span>
+      <span class="status-msg" id="optionsStatusMsg" role="status" aria-live="polite">已同步設定。</span>
       <span id="optionsQuotaText">0 / 502</span>
     </div>
 
@@ -434,11 +435,13 @@
         <button type="button" class="btn btn-danger btn-sm" id="clearAllExcludedBtn">全部移除</button>
       </div>
 
-      <div class="row-form">
-        <input type="text" id="addExcludedInput" placeholder="輸入網域或網址，例如 example.com">
-        <button type="button" class="btn btn-primary" id="addExcludedBtn">加入排除</button>
-        <input type="search" id="excludedSearchInput" placeholder="搜尋已排除網站">
-      </div>
+      <form class="row-form" id="addExcludedForm">
+        <label class="sr-only" for="addExcludedInput">輸入要排除的網域或網址</label>
+        <input type="text" id="addExcludedInput" placeholder="網域或網址，如 example.com" aria-label="輸入要排除的網域或網址">
+        <button type="submit" class="btn btn-primary" id="addExcludedBtn">加入排除</button>
+        <label class="sr-only" for="excludedSearchInput">搜尋已排除網站</label>
+        <input type="search" id="excludedSearchInput" placeholder="搜尋已排除網站" aria-label="搜尋已排除網站">
+      </form>
 
       <p class="empty-msg" id="excludedEmpty">目前沒有已排除的網站。</p>
       <ul class="site-list" id="excludedList"></ul>
@@ -450,10 +453,11 @@
           <h2 id="siteFontHeading">特定網站專用字體</h2>
           <span class="count-badge" id="siteFontCountBadge">0</span>
         </div>
-        <input type="search" id="siteFontSearchInput" placeholder="搜尋網站字體規則" style="max-width: 240px;">
+        <label class="sr-only" for="siteFontSearchInput">搜尋網站字體規則</label>
+        <input type="search" class="search-input" id="siteFontSearchInput" placeholder="搜尋網站字體規則" aria-label="搜尋網站字體規則">
       </div>
 
-      <div class="grid-form">
+      <form class="grid-form" id="siteFontForm">
         <div class="field">
           <label for="siteFontHostInput" id="siteFontHostLabel">網站網域或網址</label>
           <input type="text" id="siteFontHostInput" placeholder="例如 github.com">
@@ -478,14 +482,14 @@
           <select id="siteLatinFontSelect"></select>
         </div>
         <div class="field" id="siteCloudWeightField">
-          <label for="siteCloudWeightSelect" id="siteCloudWeightLabel">雲端字體字重</label>
+          <label for="siteCloudWeightSelect" id="siteCloudWeightLabel">雲端字重</label>
           <select id="siteCloudWeightSelect" disabled></select>
         </div>
         <div class="form-actions">
           <button type="button" class="btn" id="cancelEditSiteFontBtn" hidden>取消編輯</button>
-          <button type="button" class="btn btn-primary" id="saveSiteFontBtn">儲存網站字體</button>
+          <button type="submit" class="btn btn-primary" id="saveSiteFontBtn">儲存網站字體</button>
         </div>
-      </div>
+      </form>
 
       <p class="empty-msg" id="siteFontEmpty">目前沒有特定網站專用字體規則。</p>
       <ul class="site-list" id="siteFontList"></ul>

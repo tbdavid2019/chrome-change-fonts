@@ -245,12 +245,13 @@ test('extension/ directory contains strictly runtime files with zero tests or de
     'popup.html',
     'popup.js',
     'shared.js',
+    'tokens.css',
     'whats-new.html',
     'whats-new.js',
   ]);
 
   const manifest = JSON.parse(fs.readFileSync(path.join(EXTENSION_DIR, 'manifest.json'), 'utf8'));
-  assert.equal(manifest.version, '2.2.3');
+  assert.equal(manifest.version, '2.3.0');
   assert.deepEqual(manifest.permissions, ['activeTab', 'storage', 'fontSettings', 'scripting']);
   assert.deepEqual(manifest.content_scripts[0].js, ['shared.js', 'content.js']);
   assert.deepEqual(manifest.background, { service_worker: 'background.js' });

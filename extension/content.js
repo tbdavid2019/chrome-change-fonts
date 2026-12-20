@@ -19,7 +19,7 @@
     return;
   }
 
-  var ICON_KEYWORD_REGEX = /icon|symbol|glyph|awesome|mdl2|fabric|fluent|codicon|icomoon|dingbat|wingding|webding|fontello|themify|slick|videojs|devsite|dpvwyc|octicon|entypo|lucide|feather|tabler|remixicon|boxicon|ionicon|typicon|dashicon/i;
+  var ICON_KEYWORD_REGEX = SHARED.ICON_FONT_NAME_REGEX;
   var GENERIC_FALLBACKS = new Set([
     'sans-serif', 'serif', 'monospace', 'cursive', 'fantasy',
     'system-ui', 'ui-sans-serif', 'ui-serif', 'ui-monospace', 'ui-rounded',
@@ -125,6 +125,7 @@
   var seenLoadedFaces = new WeakSet();
   var parsedUnicodeRangeCache = new Map();
   var ligatureRatioCache = new Map();
+  var zwnjSafeByFont = new Map();
   var loadedTriggeredFaces = new WeakSet();
   var trackedShadowRoots = new Set();
   var shadowRootMeta = new WeakMap();
@@ -149,13 +150,14 @@
   var deferredRescanTimer = null;
   var deferredRescanMaxWaitTimer = null;
   var probeSeq = 0;
-  var measureCtx = null;
-  var cachedBodyPrimary = null;
+  var measureCtxByDoc = new WeakMap();
+  var cachedBodyPrimaryByDoc = new WeakMap();
+  var puaOnlyByDoc = new WeakMap();
+  var failedCloudFontIds = new Set();
   var pipEnterBound = false;
   var pageShowBound = false;
   var activeListenersAttached = false;
   var domContentLoadedHandler = null;
-  var deferredBlankFrameSlotProbe = false;
   var supportsCompoundClosest = null;
   function getNowMs() {
     if (typeof performance !== 'undefined' && typeof performance.now === 'function') {
@@ -204,16 +206,24 @@
     );
   }
 
+  function getActiveCloudGoogleFonts() {
+    if (!isEffectivelyEnabled()) return [];
+    return SHARED.getActiveCloudGoogleFonts(getEffectiveFontSettings());
+  }
+
   function getActiveCloudGoogleFont() {
-    if (!isEffectivelyEnabled()) return null;
-    return SHARED.resolveActiveCloudFontFromConfig(getEffectiveFontSettings());
+    var list = getActiveCloudGoogleFonts();
+    return list.length ? list[0] : null;
   }
 
   function getEffectiveCloudFontWeight() {
     if (!isEffectivelyEnabled()) return SHARED.CLOUD_FONT_WEIGHT_AUTO;
     var effective = getEffectiveFontSettings();
-    var cloudFont = SHARED.resolveActiveCloudFontFromConfig(effective);
-    return SHARED.resolveEffectiveCloudFontWeight(cloudFont, effective.cloudFontWeight);
+    var activeClouds = SHARED.getActiveCloudGoogleFonts(effective);
+    if (!activeClouds.length) return SHARED.CLOUD_FONT_WEIGHT_AUTO;
+    var primaryCloud = activeClouds[0];
+    if (failedCloudFontIds.has(primaryCloud.id)) return SHARED.CLOUD_FONT_WEIGHT_AUTO;
+    return SHARED.resolveEffectiveCloudFontWeight(primaryCloud, effective.cloudFontWeight);
   }
 
   function isPrimaryFontSetEmpty() {
@@ -255,10 +265,12 @@
     }
     var effective = getEffectiveFontSettings();
     var cfg = effective.advancedFontConfig;
-    var cloudFont = getActiveCloudGoogleFont();
+    var activeClouds = getActiveCloudGoogleFonts();
+    var isCloudCjk = effective.fontMode === SHARED.FONT_MODE_ADVANCED &&
+      Boolean(SHARED.resolveCloudGoogleFont(cfg.cjkFont, cfg.cjkFontId));
     var isCloudLatin = effective.fontMode === SHARED.FONT_MODE_ADVANCED &&
       Boolean(SHARED.resolveCloudGoogleFont(cfg.latinFont, cfg.latinFontId));
-    var cjkSlots = cfg.cjkFont || cfg.cjkFontId ? getSlotSnapshot(cfg.cjkFont, cfg.cjkFontId) : null;
+    var cjkSlots = !isCloudCjk && (cfg.cjkFont || cfg.cjkFontId) ? getSlotSnapshot(cfg.cjkFont, cfg.cjkFontId) : null;
     var latinSlots = !isCloudLatin && (cfg.latinFont || cfg.latinFontId)
       ? getSlotSnapshot(cfg.latinFont, cfg.latinFontId)
       : null;
@@ -266,7 +278,7 @@
       mode: effective.fontMode,
       selectedFont: effective.selectedFont,
       selectedFontId: effective.selectedFontId,
-      cloudFontId: cloudFont ? cloudFont.id : '',
+      cloudFontIds: activeClouds.map(function (c) { return c.id; }),
       effectiveCloudWeight: getEffectiveCloudFontWeight(),
       cjkFont: cfg.cjkFont,
       cjkFontId: cfg.cjkFontId,
@@ -289,7 +301,7 @@
 
     var parts = [];
     var cfg = effective.advancedFontConfig;
-    if (cfg.cjkFont || cfg.cjkFontId) {
+    if ((cfg.cjkFont || cfg.cjkFontId) && !SHARED.resolveCloudGoogleFont(cfg.cjkFont, cfg.cjkFontId)) {
       parts.push(
         SHARED.buildRestrictedFontFaceSetCss(
           SHARED.CJK_FONT_FAMILY,
@@ -322,6 +334,8 @@
     var effective = getEffectiveFontSettings();
     var parts = [];
     var cfg = effective.advancedFontConfig;
+    var isCloudCjk = effective.fontMode === SHARED.FONT_MODE_ADVANCED &&
+      Boolean(SHARED.resolveCloudGoogleFont(cfg.cjkFont, cfg.cjkFontId));
     var isCloudLatin = effective.fontMode === SHARED.FONT_MODE_ADVANCED &&
       Boolean(SHARED.resolveCloudGoogleFont(cfg.latinFont, cfg.latinFontId));
     var fontStack = SHARED.getFontStack(
@@ -332,7 +346,7 @@
       SHARED.LATIN_FONT_FAMILY,
       effective.fontMode === SHARED.FONT_MODE_ADVANCED
         ? {
-            cjkSlots: cfg.cjkFont || cfg.cjkFontId ? getSlotSnapshot(cfg.cjkFont, cfg.cjkFontId) : null,
+            cjkSlots: !isCloudCjk && (cfg.cjkFont || cfg.cjkFontId) ? getSlotSnapshot(cfg.cjkFont, cfg.cjkFontId) : null,
             latinSlots: !isCloudLatin && (cfg.latinFont || cfg.latinFontId)
               ? getSlotSnapshot(cfg.latinFont, cfg.latinFontId)
               : null,
@@ -376,9 +390,13 @@
         ':not(svg, svg *, ' +
         '[' + SHARED.ACTIVE_DOM_ATTRS.ICON_FONT + '], ' +
         '[' + SHARED.ACTIVE_DOM_ATTRS.ICON_FONT + '] *, ' +
+        '[' + SHARED.ACTIVE_DOM_ATTRS.ICON_BEFORE + '], ' +
+        '[' + SHARED.ACTIVE_DOM_ATTRS.ICON_AFTER + '], ' +
         '[' + SHARED.ACTIVE_DOM_ATTRS.PENDING + '], ' +
+        '[' + SHARED.ACTIVE_DOM_ATTRS.PENDING + '] *, ' +
+        '.fa-solid, .fas, .font-bold, .font-semibold, [style*="font-weight"], ' +
         'h1, h1 *, h2, h2 *, h3, h3 *, h4, h4 *, h5, h5 *, h6, h6 *, ' +
-        'strong, strong *, b, b *, th, th *)';
+        'strong, strong *, b, b *, th, th *, dt, legend, mark)';
       var weightSelectors = isShadowRoot
         ? [
             ':host' + weightExcludeSuffix,
@@ -703,17 +721,20 @@
 
   function syncCloudFontLink(targetDoc) {
     if (!targetDoc || typeof targetDoc.createElement !== 'function') return;
-    var neededCloud = getActiveCloudGoogleFont();
-    var neededId = neededCloud ? neededCloud.id : '';
-    var alreadyPresent = false;
+    var neededClouds = getActiveCloudGoogleFonts();
+    var neededById = Object.create(null);
+    for (var n = 0; n < neededClouds.length; n++) {
+      neededById[neededClouds[n].id] = neededClouds[n];
+    }
+    var presentIds = new Set();
     if (typeof targetDoc.querySelectorAll === 'function') {
       try {
         var existing = targetDoc.querySelectorAll('[' + SHARED.CLOUD_GOOGLE_FONT_ATTR + ']');
         for (var i = 0; i < existing.length; i++) {
           var node = existing[i];
           var attrVal = typeof node.getAttribute === 'function' ? node.getAttribute(SHARED.CLOUD_GOOGLE_FONT_ATTR) : '';
-          if (neededId && attrVal === neededId && !alreadyPresent) {
-            alreadyPresent = true;
+          if (attrVal && neededById[attrVal] && !presentIds.has(attrVal)) {
+            presentIds.add(attrVal);
           } else if (node && node.parentNode) {
             node.parentNode.removeChild(node);
           }
@@ -722,18 +743,36 @@
         // Ignore stub limitations.
       }
     }
-    if (!neededCloud || alreadyPresent) return;
     var container = targetDoc.head || targetDoc.documentElement;
     if (!container || typeof container.appendChild !== 'function') return;
-    var link = targetDoc.createElement('link');
-    link.rel = 'stylesheet';
-    link.href = neededCloud.googleFontsUrl;
-    if (typeof link.setAttribute === 'function') {
-      link.setAttribute(SHARED.CLOUD_GOOGLE_FONT_ATTR, neededCloud.id);
-      link.setAttribute('referrerpolicy', 'no-referrer');
+    for (var c = 0; c < neededClouds.length; c++) {
+      var cloudFont = neededClouds[c];
+      if (presentIds.has(cloudFont.id)) continue;
+      (function (cf) {
+        var link = targetDoc.createElement('link');
+        link.rel = 'stylesheet';
+        link.href = cf.googleFontsUrl;
+        if (typeof link.setAttribute === 'function') {
+          link.setAttribute(SHARED.CLOUD_GOOGLE_FONT_ATTR, cf.id);
+          link.setAttribute('referrerpolicy', 'no-referrer');
+        }
+        link.crossOrigin = 'anonymous';
+        if (typeof link.addEventListener === 'function') {
+          link.addEventListener('error', function () {
+            if (!isAlive()) return;
+            failedCloudFontIds.add(cf.id);
+            syncActiveStyleSheets();
+          });
+          link.addEventListener('load', function () {
+            if (!isAlive()) return;
+            if (failedCloudFontIds.delete(cf.id)) {
+              syncActiveStyleSheets();
+            }
+          });
+        }
+        container.appendChild(link);
+      })(cloudFont);
     }
-    link.crossOrigin = 'anonymous';
-    container.appendChild(link);
   }
 
   function cleanRootCompletely(root) {
@@ -977,18 +1016,21 @@
     return set;
   }
 
-  function getMeasureContext() {
-    if (measureCtx) return measureCtx;
-    if (typeof document === 'undefined' || typeof document.createElement !== 'function') return null;
+  function getMeasureContext(targetDoc) {
+    var doc = targetDoc || (typeof document !== 'undefined' ? document : null);
+    if (!doc || typeof doc.createElement !== 'function') return null;
+    if (measureCtxByDoc.has(doc)) return measureCtxByDoc.get(doc);
+    var ctx = null;
     try {
-      var canvas = document.createElement('canvas');
+      var canvas = doc.createElement('canvas');
       if (canvas && typeof canvas.getContext === 'function') {
-        measureCtx = canvas.getContext('2d');
+        ctx = canvas.getContext('2d');
       }
     } catch (_e) {
-      measureCtx = null;
+      ctx = null;
     }
-    return measureCtx;
+    measureCtxByDoc.set(doc, ctx);
+    return ctx;
   }
 
   function buildCanvasProbeFont(rawFontFamily) {
@@ -1018,14 +1060,16 @@
   }
 
   function getUnpollutedBodyPrimary(targetDoc) {
-    if (cachedBodyPrimary !== null) return cachedBodyPrimary;
     var doc = targetDoc || (typeof document !== 'undefined' ? document : null);
-    var body = doc && doc.body;
+    if (!doc) return '';
+    if (cachedBodyPrimaryByDoc.has(doc)) return cachedBodyPrimaryByDoc.get(doc);
+    var body = doc.body;
     if (!body) return '';
     var cs = getComputedStyleSafe(body);
     var families = SHARED.parseFontFamilyList(cs && cs.fontFamily ? cs.fontFamily : '');
-    cachedBodyPrimary = families.length ? families[0].toLowerCase() : '';
-    return cachedBodyPrimary;
+    var primary = families.length ? families[0].toLowerCase() : '';
+    cachedBodyPrimaryByDoc.set(doc, primary);
+    return primary;
   }
 
   function parsePseudoContent(rawContent) {
@@ -1105,16 +1149,34 @@
       return cachedVal;
     }
 
-    var ctx = getMeasureContext();
+    var ctx = getMeasureContext(targetDoc);
     if (!ctx || typeof ctx.measureText !== 'function') {
       return false;
     }
 
-    ctx.font = buildCanvasProbeFont(rawFontFamily);
-    var rawWidth = ctx.measureText(normText).width;
-    var zwnjText = normText.split('').join('\u200C');
-    var zwnjWidth = ctx.measureText(zwnjText).width;
-    var isLigature = zwnjWidth > 0 && rawWidth > 0 && rawWidth / zwnjWidth < 0.85;
+    var isLigature = false;
+    try {
+      ctx.font = buildCanvasProbeFont(rawFontFamily);
+      // Guard once per font family against fonts rendering ZWNJ (U+200C) as a visible tofu box.
+      var zwnjSafe = zwnjSafeByFont.get(rawFontFamily);
+      if (zwnjSafe === undefined) {
+        if (zwnjSafeByFont.size >= 128) {
+          zwnjSafeByFont.delete(zwnjSafeByFont.keys().next().value);
+        }
+        zwnjSafe = ctx.measureText('\u200C').width <= 0.5;
+        zwnjSafeByFont.set(rawFontFamily, zwnjSafe);
+      }
+      if (!zwnjSafe) {
+        isLigature = false;
+      } else {
+        var rawWidth = ctx.measureText(normText).width;
+        var zwnjText = normText.split('').join('\u200C');
+        var zwnjWidth = ctx.measureText(zwnjText).width;
+        isLigature = zwnjWidth > 0 && rawWidth > 0 && rawWidth / zwnjWidth < 0.85;
+      }
+    } catch (_e) {
+      return false;
+    }
 
     if (allLoaded) {
       if (ligatureRatioCache.size >= MAX_LIGATURE_CACHE) {
@@ -1465,7 +1527,16 @@
     if (SHARED.PUA_REGEX.test(hostText)) return true;
     if (hasInlineOrClassIconHint(el)) return true;
     if (isInsideCodeOrPre(el)) return false;
-    if (Boolean(isAsciiLigatureCandidateText(hostText))) return true;
+    var asciiCandidate = isAsciiLigatureCandidateText(hostText);
+    if (asciiCandidate) {
+      // Underscore/brand ligature names (e.g. expand_more, auto_machine, google_logo) are checked on any element,
+      // while plain single words on prose/control tags skip sheet.disabled thrashing unless they carry an icon hint.
+      var elTag = el && el.tagName ? String(el.tagName).toUpperCase() : '';
+      if (asciiCandidate.indexOf('_') !== -1 || BRAND_LIGATURE_REGEX.test(asciiCandidate) || !NON_ICON_PROSE_OR_CONTROL_TAGS.has(elTag)) {
+        return true;
+      }
+      return false;
+    }
     if (isSingleCharIconCandidate(hostText)) return true;
     if (/[^\x00-\x7F]/.test(hostText)) return false;
     var tag = el && el.tagName ? String(el.tagName).toUpperCase() : '';
@@ -1619,7 +1690,10 @@
 
     var fontIndex = buildDocFontIndex(doc);
     puaOnlyFontFamilies = fontIndex.puaOnly;
-    cachedBodyPrimary = null;
+    if (doc) {
+      puaOnlyByDoc.set(doc, fontIndex.puaOnly);
+      cachedBodyPrimaryByDoc.delete(doc);
+    }
 
     var docHasSheet = hasAttachedRulesSheet(doc);
     setDocSheetsDisabled(doc, true);
@@ -1652,10 +1726,10 @@
         schedulePendingFallbackTimer();
       }
     } finally {
+      setDocSheetsDisabled(doc, false);
       if (needsSheetUpdate && docHasSheet) {
         syncActiveStyleSheets();
       }
-      setDocSheetsDisabled(doc, false);
     }
   }
 
@@ -2133,9 +2207,6 @@
 
   function handleMutationBatch(targetRoot, batch) {
     if (!isAlive() || !state.active) return;
-    if (deferredBlankFrameSlotProbe && targetRoot === document && !isEmptyAboutBlankSubframe()) {
-      triggerLocalSlotProbesIfNeeded();
-    }
     pruneTrackedShadowRootsThrottled();
     if (batch.overflowFullRescan) {
       scanRootTree(targetRoot, true);
@@ -2409,6 +2480,11 @@
     if (isLoadingDone && loadedFaces) {
       var cjkName = SHARED.CJK_FONT_FAMILY.toLowerCase();
       var latinName = SHARED.LATIN_FONT_FAMILY.toLowerCase();
+      var activeCloudFamilies = new Set();
+      var activeClouds = getActiveCloudGoogleFonts();
+      for (var ac = 0; ac < activeClouds.length; ac++) {
+        activeCloudFamilies.add(activeClouds[ac].family.toLowerCase());
+      }
       var hasNewPageFace = false;
       var hasNewRelevantFace = false;
       for (var i = 0; i < loadedFaces.length; i++) {
@@ -2416,7 +2492,7 @@
         if (!face || !face.family) continue;
         var clean = face.family.replace(/^["']|["']$/g, '').trim().toLowerCase();
         if (!clean || clean === '__fc_probe' || clean === cjkName || clean === latinName ||
-            SHARED.isCloudGoogleFont(clean)) {
+            activeCloudFamilies.has(clean)) {
           continue;
         }
         if (!seenLoadedFaces.has(face)) {
@@ -2439,7 +2515,10 @@
         return;
       }
       ligatureRatioCache.clear();
-      cachedBodyPrimary = null;
+      zwnjSafeByFont.clear();
+      if (typeof document !== 'undefined' && document) {
+        cachedBodyPrimaryByDoc.delete(document);
+      }
       clearPendingFallbackTimer();
       if (pendingElements.size > 0) {
         var pendingBatch = Array.from(pendingElements);
@@ -2451,7 +2530,10 @@
     }
 
     ligatureRatioCache.clear();
-    cachedBodyPrimary = null;
+    zwnjSafeByFont.clear();
+    if (typeof document !== 'undefined' && document) {
+      cachedBodyPrimaryByDoc.delete(document);
+    }
     clearPendingFallbackTimer();
     if (pendingElements.size > 0) {
       var nonFaceBatch = Array.from(pendingElements);
@@ -2487,44 +2569,21 @@
     }
   }
 
-  function isEmptyAboutBlankSubframe() {
-    if (IS_TOP_FRAME) return false;
-    var href = '';
-    try {
-      href = typeof window !== 'undefined' && window.location && typeof window.location.href === 'string'
-        ? window.location.href
-        : '';
-    } catch (_e) {
-      return false;
-    }
-    if (href !== 'about:blank') return false;
-    if (typeof document === 'undefined' || !document) return false;
-    if (!document.body) return document.readyState === 'loading';
-    return !hasNonWhitespaceText(document.body.textContent || '') &&
-      (!document.body.children || document.body.children.length === 0);
-  }
-
   function triggerLocalSlotProbesIfNeeded() {
     if (!isEffectivelyEnabled()) {
       return;
     }
-    if (isEmptyAboutBlankSubframe()) {
-      deferredBlankFrameSlotProbe = true;
-      return;
-    }
-    deferredBlankFrameSlotProbe = false;
     var effective = getEffectiveFontSettings();
     if (effective.fontMode !== SHARED.FONT_MODE_ADVANCED) {
       return;
     }
     var cfg = effective.advancedFontConfig;
     var tasks = [];
-    var probeOpts = { useRuntimeCache: !IS_INCOGNITO };
-    if (cfg.cjkFont || cfg.cjkFontId) {
-      tasks.push(SHARED.probeLocalFontSlots(cfg.cjkFont, cfg.cjkFontId, localFontSlotsCache, probeOpts));
+    if ((cfg.cjkFont || cfg.cjkFontId) && !SHARED.resolveCloudGoogleFont(cfg.cjkFont, cfg.cjkFontId)) {
+      tasks.push(SHARED.probeLocalFontSlots(cfg.cjkFont, cfg.cjkFontId, localFontSlotsCache));
     }
     if ((cfg.latinFont || cfg.latinFontId) && !SHARED.resolveCloudGoogleFont(cfg.latinFont, cfg.latinFontId)) {
-      tasks.push(SHARED.probeLocalFontSlots(cfg.latinFont, cfg.latinFontId, localFontSlotsCache, probeOpts));
+      tasks.push(SHARED.probeLocalFontSlots(cfg.latinFont, cfg.latinFontId, localFontSlotsCache));
     }
     if (!tasks.length) return;
     var seq = ++probeSeq;
@@ -2535,7 +2594,7 @@
         state.appliedSignature = sig;
         syncActiveStyleSheets();
       }
-    });
+    }).catch(function () {});
   }
 
   function performActivePass() {
@@ -2561,7 +2620,6 @@
   function deactivate() {
     state.active = false;
     state.appliedSignature = 'dormant';
-    deferredBlankFrameSlotProbe = false;
 
     if (initialReadyTimer) {
       clearTimeout(initialReadyTimer);
@@ -2633,7 +2691,9 @@
     indexedFontsList.length = 0;
     puaOnlyFontFamilies.clear();
     ligatureRatioCache.clear();
-    cachedBodyPrimary = null;
+    zwnjSafeByFont.clear();
+    cachedBodyPrimaryByDoc = new WeakMap();
+    puaOnlyByDoc = new WeakMap();
   }
 
   function activate() {
@@ -2717,7 +2777,18 @@
     if (!isAlive() || !IS_TOP_FRAME) return;
     if (event && event.persisted) {
       state.lastSyncedBadgeDisabled = null;
-      syncTopFrameOffBadge();
+      if (typeof chrome !== 'undefined' && chrome.storage && chrome.storage.sync &&
+          typeof chrome.storage.sync.get === 'function') {
+        chrome.storage.sync.get(buildRelevantSyncKeys(), function (items) {
+          if (!isAlive()) return;
+          if (!chrome.runtime || !chrome.runtime.lastError) {
+            applyStorageSnapshot(items);
+          }
+          syncStateMachine();
+        });
+      } else {
+        syncTopFrameOffBadge();
+      }
     }
   }
 
@@ -2941,9 +3012,11 @@
     }
 
     if (request.action === SHARED.MSG_ACTIONS.SET_TAB_SITE_DISABLED) {
-      var rawFlag = request.isDisabled !== undefined ? request.isDisabled : request.disabled;
-      state.tabIncognitoOverride = typeof rawFlag === 'boolean' ? rawFlag : null;
-      syncStateMachine();
+      if (IS_INCOGNITO) {
+        var rawFlag = request.isDisabled !== undefined ? request.isDisabled : request.disabled;
+        state.tabIncognitoOverride = typeof rawFlag === 'boolean' ? rawFlag : null;
+        syncStateMachine();
+      }
       sendResponse({
         ok: true,
         isSiteDisabled: computeEffectiveSiteDisabled(),
@@ -2952,21 +3025,23 @@
     }
 
     if (request.action === SHARED.MSG_ACTIONS.SET_TAB_SITE_FONT) {
-      var targetHost = typeof request.host === 'string' && request.host
-        ? request.host
-        : (frameSiteInfo.topHost || frameSiteInfo.ownHost);
-      if (targetHost) {
-        if (request.clearToInherit) {
-          delete state.tabIncognitoSiteFonts[targetHost];
-        } else if (request.rule === null || (request.rule && SHARED.isSiteFontRuleEmpty(request.rule))) {
-          state.tabIncognitoSiteFonts[targetHost] = null;
-        } else if (request.rule && typeof request.rule === 'object') {
-          state.tabIncognitoSiteFonts[targetHost] = SHARED.createSiteFontRule(request.rule);
-        } else {
-          delete state.tabIncognitoSiteFonts[targetHost];
+      if (IS_INCOGNITO) {
+        var targetHost = typeof request.host === 'string' && request.host
+          ? request.host
+          : (frameSiteInfo.topHost || frameSiteInfo.ownHost);
+        if (targetHost) {
+          if (request.clearToInherit) {
+            delete state.tabIncognitoSiteFonts[targetHost];
+          } else if (request.rule === null || (request.rule && SHARED.isSiteFontRuleEmpty(request.rule))) {
+            state.tabIncognitoSiteFonts[targetHost] = null;
+          } else if (request.rule && typeof request.rule === 'object') {
+            state.tabIncognitoSiteFonts[targetHost] = SHARED.createSiteFontRule(request.rule);
+          } else {
+            delete state.tabIncognitoSiteFonts[targetHost];
+          }
         }
+        syncStateMachine();
       }
-      syncStateMachine();
       sendResponse({
         ok: true,
         activeSiteFontRule: resolveActiveSiteFontRule(),
@@ -3110,29 +3185,51 @@
   if (chrome.storage && chrome.storage.sync && typeof chrome.storage.sync.get === 'function') {
     chrome.storage.sync.get(buildRelevantSyncKeys(), function (items) {
       if (!isAlive()) return;
+      if (chrome.runtime && chrome.runtime.lastError) {
+        return;
+      }
       applyStorageSnapshot(items);
-      runTopFrameLegacyMigration();
-      state.storageReady = true;
-      syncStateMachine();
 
       if (IS_INCOGNITO && typeof chrome.runtime.sendMessage === 'function') {
+        var settled = false;
+        var bootTimer = typeof setTimeout === 'function'
+          ? setTimeout(function () { finishIncognitoBoot(null); }, 120)
+          : null;
+        function finishIncognitoBoot(respState) {
+          if (settled || !isAlive()) return;
+          settled = true;
+          if (bootTimer !== null && typeof clearTimeout === 'function') {
+            clearTimeout(bootTimer);
+          }
+          if (respState) {
+            applyIncognitoTabStateSnapshot(respState);
+          }
+          state.storageReady = true;
+          syncStateMachine();
+        }
         try {
           var incRes = chrome.runtime.sendMessage(
             { action: SHARED.MSG_ACTIONS.GET_TAB_INCOGNITO_STATE },
             function (resp) {
-              if (!isAlive()) return;
-              if (chrome.runtime && chrome.runtime.lastError) return;
-              if (resp && resp.state) {
-                applyIncognitoTabStateSnapshot(resp.state);
-                syncStateMachine();
+              if (chrome.runtime && chrome.runtime.lastError) {
+                finishIncognitoBoot(null);
+                return;
               }
+              finishIncognitoBoot(resp && resp.state ? resp.state : null);
             }
           );
-          if (incRes && typeof incRes.catch === 'function') incRes.catch(function () {});
+          if (incRes && typeof incRes.catch === 'function') {
+            incRes.catch(function () { finishIncognitoBoot(null); });
+          }
         } catch (_e) {
-          // Ignore messaging errors when background is absent in tests.
+          finishIncognitoBoot(null);
         }
+        return;
       }
+
+      runTopFrameLegacyMigration();
+      state.storageReady = true;
+      syncStateMachine();
     });
   }
 })(typeof globalThis !== 'undefined' ? globalThis : this);

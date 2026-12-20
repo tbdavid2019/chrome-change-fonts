@@ -4,134 +4,8 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Website Font Changer 333</title>
+  <link rel="stylesheet" href="tokens.css">
   <style>
-    :root {
-      color-scheme: light dark;
-      font-family: 'JetBrains Mono', 'Gen Jyuu Gothic', 'Noto Sans TC', system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-
-      /* Palette tokens */
-      --saffron: #ffb010;
-      --saffron-hover: #f2a600;
-      --saffron-light: #fff0cc;
-      --deep-blue: #17324d;
-      --deep-blue-dark: #0f2337;
-      --clay: #a9471d;
-      --clay-dark: #8f3511;
-      --warm-cream: #fff9e8;
-      --canvas: #fff0cc;
-      --ink: #2b251a;
-
-      /* Light Theme */
-      --bg-page: var(--canvas);
-      --card-bg: var(--warm-cream);
-      --card-elevated: #fffefa;
-      --card-muted: #fcf4e0;
-
-      --border-subtle: #e2cca0;
-      --border-default: #d6bc7c;
-      --border-strong: #a48645;
-      --border-focus: var(--deep-blue);
-
-      --text-main: var(--ink);
-      --text-muted: #594e36;
-      --text-heading: var(--deep-blue-dark);
-
-      --tab-track: #ecd9b0;
-      --tab-active-bg: #fffefa;
-      --tab-active-text: var(--deep-blue);
-      --tab-active-border: #bfa25d;
-
-      --badge-bg: #ffe499;
-      --badge-text: var(--deep-blue-dark);
-      --badge-border: #d6bc7c;
-
-      --btn-lang-bg: #fffefa;
-      --btn-lang-text: var(--deep-blue);
-      --btn-lang-border: var(--deep-blue);
-      --btn-lang-hover-bg: var(--saffron);
-      --btn-lang-hover-text: var(--deep-blue-dark);
-
-      --btn-reset-bg: var(--card-muted);
-      --btn-reset-text: var(--clay-dark);
-      --btn-reset-border: #c9ab69;
-      --btn-reset-hover-bg: #fae4ca;
-
-      --input-bg: #fffefa;
-      --input-border: #947530;
-      --input-text: var(--ink);
-      --input-disabled-bg: #efe8d5;
-      --input-disabled-text: #82755b;
-
-      --preview-bg: #fffefa;
-      --preview-border: #947530;
-
-      --status-default: #594e36;
-      --status-active: #1b5329;
-      --status-excluded: #8f3511;
-
-      --shadow-sm: 0 1px 3px rgba(43, 37, 26, 0.08);
-      --focus-ring: 0 0 0 2px var(--card-bg), 0 0 0 4px var(--border-focus);
-    }
-
-    @media (prefers-color-scheme: dark) {
-      :root {
-        /* Dark Theme */
-        --bg-page: #0c1927;
-        --card-bg: #13273c;
-        --card-elevated: #1b3450;
-        --card-muted: #172e47;
-
-        --border-subtle: #24415f;
-        --border-default: #2b4a6b;
-        --border-strong: #3e6a98;
-        --border-focus: var(--saffron);
-
-        --text-main: #fff9e8;
-        --text-muted: #cbd5e1;
-        --text-heading: var(--saffron);
-
-        --tab-track: #0f2235;
-        --tab-active-bg: #1b3450;
-        --tab-active-text: var(--saffron);
-        --tab-active-border: var(--saffron);
-
-        --badge-bg: #1b3450;
-        --badge-text: var(--saffron);
-        --badge-border: #3e6a98;
-
-        --btn-lang-bg: #1b3450;
-        --btn-lang-text: var(--saffron);
-        --btn-lang-border: var(--saffron);
-        --btn-lang-hover-bg: rgba(255, 176, 16, 0.2);
-        --btn-lang-hover-text: var(--saffron);
-
-        --btn-reset-bg: #1b3450;
-        --btn-reset-text: #f08354;
-        --btn-reset-border: #3e6a98;
-        --btn-reset-hover-bg: rgba(240, 131, 84, 0.2);
-
-        --input-bg: #1b3450;
-        --input-border: #548bc4;
-        --input-text: #fff9e8;
-        --input-disabled-bg: #152637;
-        --input-disabled-text: #718096;
-
-        --preview-bg: #102133;
-        --preview-border: #548bc4;
-
-        --status-default: #cbd5e1;
-        --status-active: #6ee7b7;
-        --status-excluded: #f87171;
-
-        --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.4);
-        --focus-ring: 0 0 0 2px var(--card-bg), 0 0 0 4px var(--border-focus);
-      }
-    }
-
-    *, *::before, *::after {
-      box-sizing: border-box;
-    }
-
     body {
       margin: 0;
       padding: 0;
@@ -157,7 +31,7 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 10px;
+      gap: 8px;
       margin-bottom: 8px;
       padding-bottom: 6px;
       border-bottom: 1px solid var(--border-subtle);
@@ -166,7 +40,7 @@
     .brand-group {
       display: flex;
       align-items: center;
-      gap: 8px;
+      gap: 7px;
       flex: 1;
       min-width: 0;
     }
@@ -176,28 +50,26 @@
       align-items: center;
       justify-content: center;
       background: var(--saffron);
-      color: var(--deep-blue-dark);
-      font-size: 11.5px;
+      color: var(--brand-badge-text);
+      font-size: 11px;
       font-weight: 800;
       padding: 3px 6px;
-      border-radius: 6px;
-      border: 1.5px solid var(--deep-blue-dark);
+      border-radius: var(--radius-sm);
+      border: 1.5px solid var(--brand-badge-text);
       line-height: 1;
-      letter-spacing: 0.05em;
+      letter-spacing: 0.04em;
       flex-shrink: 0;
     }
 
     @media (prefers-color-scheme: dark) {
       .brand-badge {
-        background: var(--saffron);
-        color: #0c1927;
         border-color: var(--saffron);
       }
     }
 
     .header-bar h1 {
       margin: 0;
-      font-size: 17.5px;
+      font-size: 16.5px;
       font-weight: 700;
       line-height: 1.25;
       color: var(--text-heading);
@@ -206,20 +78,26 @@
       text-overflow: ellipsis;
     }
 
+    html[lang="en"] .header-bar h1 {
+      font-size: 13px;
+      letter-spacing: -0.025em;
+    }
+
     .lang-toggle {
       flex-shrink: 0;
       border: 1.5px solid var(--btn-lang-border);
-      border-radius: 999px;
+      border-radius: var(--radius-pill);
       padding: 4px 10px;
-      font-size: 12px;
+      font-family: inherit;
+      font-size: 11.5px;
       font-weight: 700;
       line-height: 1.2;
       cursor: pointer;
       background: var(--btn-lang-bg);
       color: var(--btn-lang-text);
       transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease, transform 0.1s ease;
-      min-height: 28px;
-      min-width: 44px;
+      min-height: 26px;
+      min-width: 40px;
     }
 
     .lang-toggle:hover {
@@ -245,35 +123,47 @@
     .scope-bar {
       display: flex;
       align-items: center;
+      justify-content: space-between;
       gap: 6px;
     }
 
     .scope-tabs {
       flex: 1;
       display: flex;
-      gap: 3px;
+      background: var(--tab-track);
       padding: 2px;
-      border: 1px solid var(--border-default);
-      border-radius: 8px;
-      background: var(--card-muted);
+      border-radius: var(--radius-md);
+      gap: 2px;
       min-width: 0;
     }
 
     .scope-tab {
       flex: 1;
-      border-radius: 6px;
       border: 1px solid transparent;
+      border-radius: var(--radius-sm);
+      padding: 4px 6px;
+      min-height: 26px;
+      font-family: inherit;
+      font-size: 11.5px;
+      font-weight: 700;
+      cursor: pointer;
       background: transparent;
       color: var(--text-muted);
-      font-weight: 700;
-      font-size: 12px;
-      padding: 4px 6px;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
-      cursor: pointer;
-      min-height: 26px;
-      transition: all 0.15s ease;
+      transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .scope-tab:hover:not(:disabled):not([aria-selected="true"]) {
+      background: rgba(255, 254, 250, 0.45);
+      color: var(--text-heading);
+    }
+
+    @media (prefers-color-scheme: dark) {
+      .scope-tab:hover:not(:disabled):not([aria-selected="true"]) {
+        background: rgba(27, 52, 80, 0.65);
+      }
     }
 
     .scope-tab[aria-selected="true"] {
@@ -288,9 +178,7 @@
       cursor: not-allowed;
     }
 
-    .scope-tab:focus-visible,
-    .clear-site-btn:focus-visible,
-    .footer-btn:focus-visible {
+    .scope-tab:focus-visible {
       outline: none;
       box-shadow: var(--focus-ring);
     }
@@ -298,47 +186,73 @@
     .clear-site-btn {
       flex-shrink: 0;
       border: 1px solid var(--btn-reset-border);
-      border-radius: 7px;
-      padding: 4px 8px;
-      font-size: 12px;
-      font-weight: 600;
+      border-radius: var(--radius-md);
+      padding: 3px 8px;
+      min-height: 26px;
+      font-family: inherit;
+      font-size: 11px;
+      font-weight: 700;
       cursor: pointer;
       background: var(--btn-reset-bg);
       color: var(--btn-reset-text);
-      min-height: 28px;
+      transition: background-color 0.15s ease, border-color 0.15s ease, transform 0.1s ease;
     }
 
-    .clear-site-btn[hidden] {
+    .clear-site-btn:hover {
+      background: var(--btn-reset-hover-bg);
+      border-color: var(--clay);
+    }
+
+    .clear-site-btn:focus-visible {
+      outline: none;
+      box-shadow: var(--focus-ring);
+    }
+
+    .clear-site-btn:active {
+      transform: scale(0.96);
+    }
+
+    .clear-site-btn[hidden],
+    .weight-row[hidden],
+    .settings-panel[hidden] {
       display: none;
     }
 
     .mode-tabs {
       display: flex;
-      gap: 4px;
-      padding: 3px;
-      border: 1px solid var(--border-default);
-      border-radius: 10px;
       background: var(--tab-track);
+      padding: 2px;
+      border-radius: var(--radius-md);
+      gap: 2px;
     }
 
     .mode-tab {
       flex: 1;
-      border-radius: 7px;
       border: 1px solid transparent;
+      border-radius: var(--radius-sm);
+      padding: 4px 6px;
+      min-height: 28px;
+      font-family: inherit;
+      font-size: 11.5px;
+      font-weight: 700;
+      cursor: pointer;
       background: transparent;
       color: var(--text-muted);
-      font-weight: 700;
-      font-size: 13px;
-      padding: 5px 8px;
       white-space: nowrap;
-      cursor: pointer;
-      transition: all 0.15s ease;
-      min-height: 30px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
     }
 
     .mode-tab:hover:not([aria-selected="true"]) {
-      color: var(--text-main);
-      background: rgba(255, 176, 16, 0.15);
+      background: rgba(255, 254, 250, 0.45);
+      color: var(--text-heading);
+    }
+
+    @media (prefers-color-scheme: dark) {
+      .mode-tab:hover:not([aria-selected="true"]) {
+        background: rgba(27, 52, 80, 0.65);
+      }
     }
 
     .mode-tab[aria-selected="true"] {
@@ -354,33 +268,38 @@
     }
 
     .settings-panel {
-      margin: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
     }
 
-    .settings-panel[hidden] {
-      display: none;
+    .advanced-panel {
+      background: var(--card-muted);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 6px 8px 7px;
+      gap: 4px;
     }
 
-    label {
-      font-size: 13px;
-      font-weight: 600;
-      display: block;
-      margin-bottom: 4px;
-      color: var(--text-main);
+    .settings-panel label,
+    .weight-row label {
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--text-heading);
     }
 
     select {
       width: 100%;
-      padding: 5px 10px;
-      border-radius: 8px;
+      min-height: 30px;
       border: 1.5px solid var(--input-border);
-      margin-bottom: 5px;
-      font-size: 13.5px;
+      border-radius: var(--radius-md);
+      padding: 4px 8px;
+      font-family: inherit;
+      font-size: 12px;
       background: var(--input-bg);
       color: var(--input-text);
-      font-family: inherit;
+      cursor: pointer;
       transition: border-color 0.15s ease, box-shadow 0.15s ease;
-      min-height: 32px;
     }
 
     select:focus-visible {
@@ -393,14 +312,6 @@
       background: var(--input-disabled-bg);
       color: var(--input-disabled-text);
       cursor: not-allowed;
-      border-color: var(--border-subtle);
-    }
-
-    .mode-hint {
-      font-size: 12px;
-      color: var(--text-muted);
-      margin: -2px 0 2px;
-      line-height: 1.4;
     }
 
     .weight-row {
@@ -408,102 +319,101 @@
       align-items: center;
       justify-content: space-between;
       gap: 8px;
-      padding: 2px 0;
+      background: var(--card-muted);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 4px 8px;
     }
 
     .weight-row label {
-      margin: 0;
-      font-size: 12.5px;
-      font-weight: 600;
-      color: var(--text-main);
       white-space: nowrap;
       flex-shrink: 0;
     }
 
-    .weight-row.is-disabled label {
-      color: var(--text-muted);
-    }
-
     .weight-row select {
-      margin: 0;
-      min-height: 28px;
-      padding: 3px 8px;
-      font-size: 12.5px;
       flex: 1;
       min-width: 0;
+      min-height: 26px;
+      padding: 2px 6px;
+      font-size: 11.5px;
     }
 
-    .advanced-panel {
-      background: var(--card-muted);
-      border-radius: 10px;
-      border: 1px solid var(--border-default);
-      box-shadow: var(--shadow-sm);
-      padding: 8px 10px;
+    .mode-hint {
+      margin: 0;
+      font-size: 12px;
+      color: var(--text-muted);
+      line-height: 1.3;
     }
 
-    .advanced-panel select:last-of-type {
-      margin-bottom: 0;
+    .toggles-group {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      margin-top: 2px;
+      padding-top: 6px;
+      border-top: 1px solid var(--border-subtle);
     }
 
     .toggle-row {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      min-height: 26px;
+      gap: 8px;
+      min-height: 24px;
     }
 
     .toggle-row label {
-      margin: 0;
-      display: flex;
+      display: inline-flex;
       align-items: center;
-      gap: 8px;
-      font-size: 13.5px;
+      gap: 6px;
+      font-size: 12px;
       font-weight: 600;
       color: var(--text-main);
       cursor: pointer;
-      user-select: none;
     }
 
     .toggle-row input[type="checkbox"] {
-      width: 17px;
-      height: 17px;
+      width: 15px;
+      height: 15px;
       margin: 0;
-      accent-color: var(--border-focus);
+      accent-color: var(--deep-blue);
       cursor: pointer;
     }
 
-    .toggle-row input[type="checkbox"]:focus-visible {
-      outline: 2px solid var(--border-focus);
-      outline-offset: 2px;
+    @media (prefers-color-scheme: dark) {
+      .toggle-row input[type="checkbox"] {
+        accent-color: var(--saffron);
+      }
     }
 
-    .site-toggle-row {
-      align-items: center;
-      gap: 8px;
+    .toggle-row input[type="checkbox"]:focus-visible {
+      outline: none;
+      box-shadow: var(--focus-ring);
+      border-radius: 3px;
     }
 
     .site-badge {
-      max-width: 140px;
-      flex-shrink: 0;
-      padding: 3px 8px;
-      border-radius: 999px;
-      background: var(--badge-bg);
+      max-width: 150px;
+      font-size: 11px;
+      font-weight: 700;
       color: var(--badge-text);
+      background: var(--badge-bg);
       border: 1px solid var(--badge-border);
-      font-size: 12px;
-      font-weight: 600;
-      line-height: 1.25;
-      text-align: right;
+      border-radius: var(--radius-pill);
+      padding: 2px 8px;
+      white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
-      white-space: nowrap;
+      text-align: end;
     }
 
     .status-text {
-      font-size: 12.5px;
+      font-size: 12px;
+      line-height: 1.35;
       color: var(--status-default);
-      line-height: 1.45;
       padding: 2px 0;
+      min-height: 17px;
+      word-break: break-word;
     }
 
     .status-text.status-active {
@@ -518,39 +428,52 @@
     }
 
     .preview-card {
+      margin-top: 2px;
       background: var(--card-elevated);
-      border-radius: 12px;
-      border: 1.5px solid var(--preview-border);
-      padding: 8px 10px;
-      box-shadow: var(--shadow-sm);
+      border: 1px solid var(--border-default);
+      border-radius: var(--radius-lg);
+      padding: 7px 9px 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
     }
 
     .preview-header {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      margin-bottom: 5px;
-      font-size: 13px;
+      gap: 8px;
+    }
+
+    .preview-header h2 {
+      margin: 0;
+      font-size: 11.5px;
       font-weight: 700;
       color: var(--text-heading);
     }
 
     .preview-header button {
-      border: 1px solid var(--btn-reset-border);
-      border-radius: 7px;
-      padding: 4px 10px;
-      font-size: 12px;
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      padding: 2px 8px;
+      font-family: inherit;
+      font-size: 11px;
       font-weight: 600;
       cursor: pointer;
-      background: var(--btn-reset-bg);
-      color: var(--btn-reset-text);
+      background: var(--card-muted);
+      color: var(--text-heading);
       transition: background-color 0.15s ease, border-color 0.15s ease, transform 0.1s ease;
-      min-height: 26px;
+      min-height: 22px;
     }
 
     .preview-header button:hover {
-      background: var(--btn-reset-hover-bg);
-      border-color: var(--clay);
+      background: var(--saffron-light);
+    }
+
+    @media (prefers-color-scheme: dark) {
+      .preview-header button:hover {
+        background: var(--card-bg);
+      }
     }
 
     .preview-header button:focus-visible {
@@ -564,14 +487,15 @@
 
     textarea {
       width: 100%;
+      height: 114px;
       min-height: 98px;
-      max-height: 150px;
+      max-height: 132px;
       resize: vertical;
-      border: 1.5px solid var(--input-border);
-      border-radius: 8px;
-      padding: 7px 10px;
-      font-size: 16.5px;
-      line-height: 1.5;
+      border: 1px solid var(--preview-border);
+      border-radius: var(--radius-md);
+      padding: 6px 9px;
+      font-size: 15px;
+      line-height: 1.48;
       background: var(--preview-bg);
       color: var(--input-text);
       white-space: pre-wrap;
@@ -586,19 +510,20 @@
     }
 
     body.advanced-mode textarea {
-      height: 56px;
-      min-height: 48px;
-      max-height: 88px;
-      padding: 5px 10px;
-      font-size: 15px;
+      height: 88px;
+      min-height: 76px;
+      max-height: 100px;
+      padding: 5px 9px;
+      font-size: 13.5px;
+      line-height: 1.42;
     }
 
     .footer-actions {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 8px;
-      padding-top: 2px;
+      gap: 6px;
+      padding-top: 4px;
     }
 
     .footer-btn {
@@ -606,30 +531,48 @@
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      gap: 4px;
-      border: 1px solid var(--border-default);
-      border-radius: 8px;
-      padding: 5px 8px;
-      min-height: 28px;
-      font-size: 11.5px;
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-md);
+      padding: 4px 5px;
+      min-height: 26px;
+      font-family: inherit;
+      font-size: 11px;
       font-weight: 700;
       white-space: nowrap;
       cursor: pointer;
       text-decoration: none;
       background: var(--card-muted);
       color: var(--text-heading);
-      transition: background-color 0.15s ease, border-color 0.15s ease;
+      transition: background-color 0.15s ease, border-color 0.15s ease, transform 0.1s ease;
     }
 
     .footer-btn:hover {
       background: var(--saffron-light);
-      border-color: var(--border-strong);
     }
 
     @media (prefers-color-scheme: dark) {
       .footer-btn:hover {
         background: var(--card-elevated);
       }
+    }
+
+    .footer-btn:focus-visible {
+      outline: none;
+      box-shadow: var(--focus-ring);
+    }
+
+    .footer-btn:active {
+      transform: scale(0.96);
+    }
+
+    .footer-btn.is-reset {
+      background: var(--btn-reset-bg);
+      color: var(--btn-reset-text);
+      border-color: var(--btn-reset-border);
+    }
+
+    .footer-btn.is-reset:hover {
+      background: var(--btn-reset-hover-bg);
     }
   </style>
 </head>
@@ -645,22 +588,21 @@
 
     <main>
       <div class="scope-bar">
-        <div class="scope-tabs" role="tablist" aria-label="Rule scope">
-          <button type="button" class="scope-tab" id="globalScopeTab" role="tab" aria-selected="true">Global default</button>
-          <button type="button" class="scope-tab" id="siteScopeTab" role="tab" aria-selected="false">This site only</button>
+        <div class="scope-tabs" id="scopeTablist" role="tablist" aria-label="Rule scope">
+          <button type="button" class="scope-tab" id="globalScopeTab" role="tab" aria-selected="true" tabindex="0">Global default</button>
+          <button type="button" class="scope-tab" id="siteScopeTab" role="tab" aria-selected="false" tabindex="-1">This site only</button>
         </div>
         <button type="button" class="clear-site-btn" id="clearSiteFontBtn" hidden>Use global</button>
       </div>
 
-      <div class="mode-tabs" role="tablist" aria-label="Font mode">
-        <button type="button" class="mode-tab" id="basicModeTab" role="tab" aria-selected="true" aria-controls="basicSettingsPanel">Single font</button>
-        <button type="button" class="mode-tab" id="advancedModeTab" role="tab" aria-selected="false" aria-controls="advancedSettingsPanel">CJK / Latin split</button>
+      <div class="mode-tabs" id="modeTablist" role="tablist" aria-label="Font mode">
+        <button type="button" class="mode-tab" id="basicModeTab" role="tab" aria-selected="true" aria-controls="basicSettingsPanel" tabindex="0">Single font</button>
+        <button type="button" class="mode-tab" id="advancedModeTab" role="tab" aria-selected="false" aria-controls="advancedSettingsPanel" tabindex="-1">CJK / Latin split</button>
       </div>
 
       <section class="settings-panel" id="basicSettingsPanel" role="tabpanel" aria-labelledby="basicModeTab">
         <label for="fontSelect" id="fontLabel">Font</label>
         <select id="fontSelect"></select>
-        <p class="mode-hint" id="modeHintText">Single font mode is active.</p>
       </section>
 
       <section class="settings-panel advanced-panel" id="advancedSettingsPanel" role="tabpanel" aria-labelledby="advancedModeTab" hidden>
@@ -671,32 +613,36 @@
         <select id="advancedLatinSelect"></select>
       </section>
 
-      <div class="weight-row is-disabled" id="cloudWeightRow">
+      <p class="mode-hint" id="modeHintText">Single font mode is active.</p>
+
+      <div class="weight-row" id="cloudWeightRow" hidden>
         <label for="cloudWeightSelect" id="cloudWeightLabel">Cloud weight</label>
         <select id="cloudWeightSelect" disabled></select>
       </div>
 
-      <div class="toggle-row">
-        <label id="toggleLabel" for="enableCheckbox">
-          <input type="checkbox" id="enableCheckbox">
-          <span id="toggleLabelText">Enable font replacement</span>
-        </label>
+      <div class="toggles-group">
+        <div class="toggle-row">
+          <label id="toggleLabel" for="enableCheckbox">
+            <input type="checkbox" id="enableCheckbox">
+            <span id="toggleLabelText">Enable font replacement</span>
+          </label>
+        </div>
+
+        <div class="toggle-row site-toggle-row">
+          <label id="siteToggleLabel" for="siteDisableCheckbox">
+            <input type="checkbox" id="siteDisableCheckbox">
+            <span id="siteDisableLabelText">Disable on this site</span>
+          </label>
+          <span class="site-badge" id="siteBadge">-</span>
+        </div>
       </div>
 
-      <div class="toggle-row site-toggle-row">
-        <label id="siteToggleLabel" for="siteDisableCheckbox">
-          <input type="checkbox" id="siteDisableCheckbox">
-          <span id="siteDisableLabelText">Disable on this site</span>
-        </label>
-        <span class="site-badge" id="siteBadge">-</span>
-      </div>
-
-      <div class="status-text" id="statusText">Font replacement is disabled.</div>
+      <div class="status-text" id="statusText" role="status" aria-live="polite">Font replacement is disabled.</div>
 
       <section class="preview-card">
         <div class="preview-header">
-          <span id="previewTitle">Live preview</span>
-          <button type="button" id="resetButton">Reset</button>
+          <h2 id="previewTitle">Live preview</h2>
+          <button type="button" id="shufflePreviewBtn">Next quote</button>
         </div>
         <textarea id="previewInput" spellcheck="false" wrap="soft" aria-label="Font preview text"></textarea>
       </section>
@@ -705,6 +651,7 @@
         <button type="button" class="footer-btn" id="manageSitesBtn">Site rules</button>
         <button type="button" class="footer-btn" id="whatsNewBtn">What's new</button>
         <a class="footer-btn" id="feedbackBtn" href="https://david888.com/contact" target="_blank" rel="noopener noreferrer">Feedback</a>
+        <button type="button" class="footer-btn is-reset" id="resetButton">Reset global</button>
       </div>
     </main>
   </div>

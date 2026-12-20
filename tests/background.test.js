@@ -107,18 +107,32 @@ test('background service worker stores volatile incognito tab overrides and clea
   );
 
   let fetched = null;
-  msgListeners[0]({ action: 'getTabIncognitoState' }, { tab: { id: 77 } }, (r) => { fetched = r; });
+  // Non-incognito content script must be denied reading incognito tab state.
+  let deniedResp = null;
+  msgListeners[0]({ action: 'getTabIncognitoState', tabId: 77 }, { tab: { id: 12, incognito: false } }, (r) => { deniedResp = r; });
+  assert.equal(deniedResp.ok, false);
+  assert.equal(deniedResp.state, null);
+
+  // Matching incognito tab is allowed to read its own volatile state.
+  msgListeners[0]({ action: 'getTabIncognitoState' }, { tab: { id: 77, incognito: true } }, (r) => { fetched = r; });
   assert.equal(fetched.state.disabled, true);
   assert.equal(fetched.state.siteFonts['example.com'].selectedFont, 'Georgia');
+
+  // Subframes must not spoof the tab OFF badge.
+  let subframeResp = null;
+  msgListeners[0]({ action: 'syncTabBadge', isSiteDisabled: true }, { tab: { id: 77 }, frameId: 2 }, (r) => { subframeResp = r; });
+  assert.equal(subframeResp.ok, false);
 
   removedListeners[0](77);
   assert.equal(ctrl.getIncognitoTabState(77), null);
   ctrl.destroy();
 });
 
-test('background service worker caches volatile font slots with sanitization, bounded LRU eviction, and destroy cleanup', () => {
+test('background service worker persists incognito tab overrides in chrome.storage.session across SW restarts and rejects content-script mutations', async () => {
+  const sessionStore = {};
   const msgListeners = [];
-  const fakeChrome = {
+  const removedListeners = [];
+  const makeFakeChrome = () => ({
     runtime: {
       onMessage: {
         addListener(fn) { msgListeners.push(fn); },
@@ -128,86 +142,72 @@ test('background service worker caches volatile font slots with sanitization, bo
         },
       },
     },
-    action: {
-      setBadgeText() { return Promise.resolve(); },
+    storage: {
+      session: {
+        get(key, cb) {
+          cb({ [key]: sessionStore[key] });
+        },
+        set(items, cb) {
+          Object.assign(sessionStore, items);
+          if (cb) cb();
+        },
+        remove(key, cb) {
+          delete sessionStore[key];
+          if (cb) cb();
+        },
+      },
     },
-  };
-
-  const ctrl = bgMod.initBackground(fakeChrome);
-  const dispatch = (req) => {
-    let resp = null;
-    const ret = msgListeners[0](req, {}, (r) => { resp = r; });
-    assert.equal(ret, undefined);
-    return resp;
-  };
-
-  // Cache miss returns null.
-  assert.deepEqual(dispatch({ action: 'getCachedFontSlots', key: 'PingFang TC\0PingFang TC' }), {
-    ok: true,
-    slots: null,
+    tabs: {
+      onRemoved: {
+        addListener(fn) { removedListeners.push(fn); },
+        removeListener(fn) {
+          const i = removedListeners.indexOf(fn);
+          if (i !== -1) removedListeners.splice(i, 1);
+        },
+      },
+    },
+    action: { setBadgeText() { return Promise.resolve(); } },
   });
 
-  // Set sanitizes booleans and strips arbitrary properties.
-  assert.deepEqual(
-    dispatch({
-      action: 'setCachedFontSlots',
-      key: 'PingFang TC\0PingFang TC',
-      slots: { bold: 1, italic: 0, boldItalic: 'yes', extraEvil: 'drop-me' },
-    }),
-    { ok: true }
-  );
-  assert.deepEqual(dispatch({ action: 'getCachedFontSlots', key: 'PingFang TC\0PingFang TC' }), {
-    ok: true,
-    slots: { bold: true, italic: false, boldItalic: true },
-  });
-
-  // Invalid keys or slot payloads are ignored safely.
-  assert.deepEqual(dispatch({ action: 'setCachedFontSlots', key: '', slots: { bold: true } }), { ok: true });
-  assert.deepEqual(dispatch({ action: 'setCachedFontSlots', key: 'BadFont\0', slots: null }), { ok: true });
-  assert.equal(ctrl.getFontSlotsCacheSize(), 1);
-
-  // Fill up to MAX_FONT_SLOTS_CACHE (128), touch oldest entry via GET to promote its LRU position, then insert one more.
-  const cap = bgMod.MAX_FONT_SLOTS_CACHE;
-  for (let i = 1; i < cap; i += 1) {
-    dispatch({
-      action: 'setCachedFontSlots',
-      key: `Font${i}\0Font${i}`,
-      slots: { bold: true, italic: false, boldItalic: false },
-    });
-  }
-  assert.equal(ctrl.getFontSlotsCacheSize(), cap);
-
-  // Touch PingFang TC so Font1 becomes the least-recently-used entry.
-  assert.equal(dispatch({ action: 'getCachedFontSlots', key: 'PingFang TC\0PingFang TC' }).slots.bold, true);
-
-  dispatch({
-    action: 'setCachedFontSlots',
-    key: 'OverflowFont\0OverflowFont',
-    slots: { bold: false, italic: true, boldItalic: false },
-  });
-  assert.equal(ctrl.getFontSlotsCacheSize(), cap);
-  assert.equal(dispatch({ action: 'getCachedFontSlots', key: 'Font1\0Font1' }).slots, null);
-  assert.equal(dispatch({ action: 'getCachedFontSlots', key: 'PingFang TC\0PingFang TC' }).slots.bold, true);
-  assert.equal(dispatch({ action: 'getCachedFontSlots', key: 'OverflowFont\0OverflowFont' }).slots.italic, true);
-
-  // Incognito senders never read or write the shared non-incognito fontSlotsCache.
-  let incGetResp = null;
+  const ctrl1 = bgMod.initBackground(makeFakeChrome());
+  // Content script (sender.tab present) cannot mutate incognito overrides.
+  let forgedResp = null;
   msgListeners[0](
-    { action: 'getCachedFontSlots', key: 'PingFang TC\0PingFang TC' },
-    { tab: { id: 99, incognito: true } },
-    (r) => { incGetResp = r; }
+    { action: 'syncTabIncognitoState', tabId: 88, hasDisabled: true, isDisabled: true },
+    { tab: { id: 88, incognito: true } },
+    (r) => { forgedResp = r; }
   );
-  assert.deepEqual(incGetResp, { ok: true, slots: null });
+  assert.equal(forgedResp.ok, false);
 
+  // Extension page (no sender.tab) writes and persists to chrome.storage.session.
   msgListeners[0](
-    { action: 'setCachedFontSlots', key: 'IncognitoOnly\0IncognitoOnly', slots: { bold: true } },
-    { tab: { id: 99, incognito: true } },
+    {
+      action: 'syncTabIncognitoState',
+      tabId: 88,
+      hasDisabled: true,
+      isDisabled: true,
+      hasSiteFont: true,
+      host: 'example.com',
+      rule: { fontMode: 'basic', selectedFont: 'Noto Sans TC', selectedFontId: 'gf:noto-sans-tc', extraEvil: 123 },
+    },
+    {},
     () => {}
   );
-  assert.equal(ctrl.getCachedFontSlots('IncognitoOnly\0IncognitoOnly'), null);
+  assert.ok(sessionStore['incognitoTab:88']);
+  assert.equal(sessionStore['incognitoTab:88'].siteFonts['example.com'].extraEvil, undefined);
 
-  ctrl.destroy();
-  assert.equal(ctrl.getFontSlotsCacheSize(), 0);
+  // Simulate MV3 SW sleep/restart (destroy clears in-memory Map, session store survives).
+  ctrl1.destroy();
+  const ctrl2 = bgMod.initBackground(makeFakeChrome());
+  let restored = null;
+  msgListeners[0]({ action: 'getTabIncognitoState' }, { tab: { id: 88, incognito: true } }, (r) => { restored = r; });
+  assert.equal(restored.ok, true);
+  assert.equal(restored.state.disabled, true);
+  assert.equal(restored.state.siteFonts['example.com'].selectedFontId, 'gf:noto-sans-tc');
+
+  removedListeners[0](88);
+  assert.equal(sessionStore['incognitoTab:88'], undefined);
+  ctrl2.destroy();
 });
 
 test('background service worker records whatsNewPendingVersion on extension update only', () => {

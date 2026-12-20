@@ -602,7 +602,9 @@ test('Popup exposes curated Cloud Google Fonts, injects preview stylesheet on de
   assert.equal(fontSelect.children[1].tagName, 'OPTGROUP');
   assert.match(fontSelect.children[1].label, /本機字體/);
   assert.ok(latinSelect.options.some((o) => o.dataset.fontId === 'gf:geist-mono'));
-  assert.equal(cjkSelect.options.some((o) => o.dataset.cloudFont === '1'), false);
+  assert.ok(cjkSelect.options.some((o) => o.dataset.fontId === 'gf:noto-sans-tc'));
+  assert.ok(cjkSelect.options.some((o) => o.dataset.fontId === 'gf:lxgw-wenkai-tc'));
+  assert.equal(cjkSelect.options.some((o) => o.dataset.fontId === 'gf:geist-mono'), false);
 
   const headLinks = h.byId.get('fontSelect') ? h.controller.getState() : null;
   assert.equal(headLinks.selectedFontId, 'gf:fira-code');
@@ -684,4 +686,20 @@ test("Popup opens What's New once in a background tab after update, stays silent
   assert.equal(incH.calls.localSet.length, 0);
   assert.equal(incH.calls.localRemove.length, 0);
   assert.equal(incH.calls.tabsCreate.length, 0);
+
+  // Incognito popup must perform zero storage.sync writes for global settings or language toggle.
+  incH.byId.get('enableCheckbox').checked = true;
+  incH.byId.get('enableCheckbox').dispatch('change');
+  incH.byId.get('languageToggle').dispatch('click');
+  assert.equal(incH.calls.syncSet.length, 0);
+
+  // Stale pendingVer < manifest.version still writes current manifest version to seenKey (prevents double-open).
+  const jumpH = createPopupHarness({
+    manifestVersion: '2.3.0',
+    localStorage: { whatsNewPendingVersion: '2.2.1', whatsNewSeenVersion: '2.2.1' },
+  });
+  await jumpH.controller.ready;
+  assert.equal(jumpH.localStore.whatsNewSeenVersion, '2.3.0');
+  assert.equal(jumpH.localStore.whatsNewPendingVersion, undefined);
+  assert.equal(jumpH.calls.tabsCreate.length, 1);
 });

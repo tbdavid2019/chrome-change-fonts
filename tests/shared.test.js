@@ -212,9 +212,10 @@ test('siteFontRule helpers normalize, detect emptiness, resolve precedence, and 
   assert.equal(resolvedFallback.selectedFont, 'Arial');
 });
 
-test('MSG_ACTIONS exposes cross-frame font slot cache actions', () => {
-  assert.equal(shared.MSG_ACTIONS.GET_CACHED_FONT_SLOTS, 'getCachedFontSlots');
-  assert.equal(shared.MSG_ACTIONS.SET_CACHED_FONT_SLOTS, 'setCachedFontSlots');
+test('MSG_ACTIONS omits removed cross-frame font slot cache actions', () => {
+  assert.equal(shared.MSG_ACTIONS.GET_CACHED_FONT_SLOTS, undefined);
+  assert.equal(shared.MSG_ACTIONS.SET_CACHED_FONT_SLOTS, undefined);
+  assert.equal(shared.MSG_ACTIONS.SYNC_TAB_BADGE, 'syncTabBadge');
 });
 
 test('buildNonCjkUnicodeRange memoizes default and custom ranges with bounded cache eviction', () => {
@@ -313,7 +314,7 @@ test('probeLocalFontSlots deduplicates concurrent in-flight probes per (cacheMap
   }
 });
 
-test('probeLocalFontSlots reads/populates runtime background cache and falls back cleanly on miss or error', async () => {
+test('probeLocalFontSlots caches resolved slots strictly in caller cacheMap without runtime IPC', async () => {
   const originalFontFace = globalThis.FontFace;
   let fontFaceCalls = 0;
   globalThis.FontFace = class FakeFontFace {
@@ -330,65 +331,27 @@ test('probeLocalFontSlots reads/populates runtime background cache and falls bac
   };
 
   try {
-    // 1. Runtime cache hit avoids FontFace.load() completely.
-    const hitMessages = [];
-    const hitRuntime = {
-      sendMessage(msg, cb) {
-        hitMessages.push(msg);
-        cb({ ok: true, slots: { bold: true, italic: true, boldItalic: false } });
-      },
-    };
-    const hitCache = new Map();
-    const hitRes = await shared.probeLocalFontSlots('PingFang TC', 'PingFang TC', hitCache, hitRuntime);
-    assert.deepEqual(hitRes, { bold: true, italic: true, boldItalic: false });
-    assert.equal(fontFaceCalls, 0);
-    assert.deepEqual(hitMessages, [
-      { action: shared.MSG_ACTIONS.GET_CACHED_FONT_SLOTS, key: 'PingFang TC\0PingFang TC' },
-    ]);
-    assert.deepEqual(hitCache.get('PingFang TC\0PingFang TC'), hitRes);
-
-    // 2. Runtime cache miss probes locally and stores back via SET_CACHED_FONT_SLOTS.
-    const missMessages = [];
-    const missRuntime = {
-      sendMessage(msg, cb) {
-        missMessages.push(msg);
-        if (msg.action === shared.MSG_ACTIONS.GET_CACHED_FONT_SLOTS) {
-          cb({ ok: true, slots: null });
-          return;
-        }
-        cb({ ok: true });
-      },
-    };
-    const missCache = new Map();
-    const missRes = await shared.probeLocalFontSlots('Arial', 'Arial', missCache, missRuntime);
-    assert.deepEqual(missRes, { regular: false, bold: true, italic: false, boldItalic: false });
+    const cache = new Map();
+    const first = await shared.probeLocalFontSlots('PingFang TC', 'PingFang TC', cache);
+    assert.deepEqual(first, { regular: false, bold: true, italic: false, boldItalic: false });
     assert.equal(fontFaceCalls, 4);
-    assert.deepEqual(missMessages, [
-      { action: shared.MSG_ACTIONS.GET_CACHED_FONT_SLOTS, key: 'Arial\0Arial' },
-      {
-        action: shared.MSG_ACTIONS.SET_CACHED_FONT_SLOTS,
-        key: 'Arial\0Arial',
-        slots: { regular: false, bold: true, italic: false, boldItalic: false },
-      },
-    ]);
 
-    // 3. Throwing runtime falls back safely to local FontFace probe.
-    const errRuntime = {
-      sendMessage() {
-        throw new Error('Extension context invalidated');
-      },
-    };
-    const errCache = new Map();
-    const errRes = await shared.probeLocalFontSlots('Georgia', 'Georgia', errCache, errRuntime);
-    assert.deepEqual(errRes, { regular: false, bold: true, italic: false, boldItalic: false });
-    assert.equal(fontFaceCalls, 8);
+    const second = await shared.probeLocalFontSlots('PingFang TC', 'PingFang TC', cache);
+    assert.deepEqual(second, first);
+    assert.equal(fontFaceCalls, 4);
   } finally {
     globalThis.FontFace = originalFontFace;
   }
 });
 
-test('CLOUD_GOOGLE_FONTS catalog and getFontStack handle cloud fonts and explicit system fontIds cleanly', () => {
-  assert.equal(shared.CLOUD_GOOGLE_FONTS.length, 10);
+test('CLOUD_GOOGLE_FONTS catalog and getFontStack handle cloud fonts (Latin + CJK) and explicit system fontIds cleanly', () => {
+  assert.equal(shared.CLOUD_GOOGLE_FONTS.length, 19);
+  assert.equal(shared.getCloudGoogleFontsByScript('latin').length, 10);
+  assert.equal(shared.getCloudGoogleFontsByScript('cjk').length, 9);
+  const notoTc = shared.getCloudGoogleFont('Noto Sans TC');
+  assert.ok(notoTc);
+  assert.equal(notoTc.id, 'gf:noto-sans-tc');
+  assert.equal(notoTc.script, 'cjk');
   const fira = shared.getCloudGoogleFont('Fira Code');
   assert.ok(fira);
   assert.equal(fira.id, 'gf:fira-code');
@@ -400,7 +363,7 @@ test('CLOUD_GOOGLE_FONTS catalog and getFontStack handle cloud fonts and explici
   assert.equal(shared.resolveCloudGoogleFont('JetBrains Mono', 'gf:jetbrains-mono').id, 'gf:jetbrains-mono');
   assert.equal(shared.resolveCloudGoogleFont('Fira Code', '').id, 'gf:fira-code');
 
-  // Advanced split mode with local CJK + cloud Google Font Latin emits direct Google Font family after CJK.
+  // Split mode with local CJK + cloud Google Font Latin emits direct Google Font family after CJK.
   const splitStack = shared.getFontStack(
     shared.FONT_MODE_ADVANCED,
     '',
@@ -410,6 +373,16 @@ test('CLOUD_GOOGLE_FONTS catalog and getFontStack handle cloud fonts and explici
   );
   assert.match(splitStack, /^"FontChangerCjk", "Fira Code", /);
   assert.doesNotMatch(splitStack, /FontChangerLatin/);
+
+  // Split mode with Cloud CJK + Cloud Latin puts Latin first so Latin glyphs stay isolated.
+  const dualCloudStack = shared.getFontStack(
+    shared.FONT_MODE_ADVANCED,
+    '',
+    { cjkFont: 'Noto Sans TC', cjkFontId: 'gf:noto-sans-tc', latinFont: 'JetBrains Mono', latinFontId: 'gf:jetbrains-mono' },
+    shared.CJK_FONT_FAMILY,
+    shared.LATIN_FONT_FAMILY
+  );
+  assert.match(dualCloudStack, /^"JetBrains Mono", "Noto Sans TC", /);
 
   // Cloud font weights normalize safely and snap unsupported weights to nearest supported slot.
   assert.equal(shared.normalizeCloudFontWeight('500'), '500');
@@ -424,16 +397,26 @@ test('CLOUD_GOOGLE_FONTS catalog and getFontStack handle cloud fonts and explici
   assert.equal(shared.resolveEffectiveCloudFontWeight(null, '700'), 'auto');
 });
 
-test('getFontStack appends family-name fallback when local @font-face cannot match PostScript name', () => {
-  // 1. CJK + Cloud Latin always appends CJK family name after Cloud Latin for instant fallback.
-  const cjkAndCloud = shared.getFontStack(
+test('getFontStack appends family-name fallback only when local @font-face regular probing fails', () => {
+  // 1. CJK + Cloud Latin preserves bilateral isolation until local() probing confirms regular === false.
+  const cjkAndCloudPending = shared.getFontStack(
     shared.FONT_MODE_ADVANCED,
     '',
     { cjkFont: '888zen禪', cjkFontId: '888zen禪', latinFont: 'JetBrains Mono', latinFontId: 'gf:jetbrains-mono' },
     shared.CJK_FONT_FAMILY,
     shared.LATIN_FONT_FAMILY
   );
-  assert.match(cjkAndCloud, /^"FontChangerCjk", "JetBrains Mono", "888zen禪", /);
+  assert.equal(cjkAndCloudPending, `"FontChangerCjk", "JetBrains Mono", ${shared.FALLBACK_STACK}`);
+
+  const cjkAndCloudMissed = shared.getFontStack(
+    shared.FONT_MODE_ADVANCED,
+    '',
+    { cjkFont: '888zen禪', cjkFontId: '888zen禪', latinFont: 'JetBrains Mono', latinFontId: 'gf:jetbrains-mono' },
+    shared.CJK_FONT_FAMILY,
+    shared.LATIN_FONT_FAMILY,
+    { cjkSlots: { regular: false, bold: false, italic: false, boldItalic: false } }
+  );
+  assert.match(cjkAndCloudMissed, /^"FontChangerCjk", "JetBrains Mono", "888zen禪", /);
 
   // 2. CJK-only keeps system Latin when local() regular succeeded, but falls back to family name when regular failed.
   const cjkOnlyOk = shared.getFontStack(
@@ -472,4 +455,61 @@ test('getFontStack appends family-name fallback when local @font-face cannot mat
     bothMissed,
     `"FontChangerCjk", "FontChangerLatin", "Custom Latin", "888zen禪", ${shared.FALLBACK_STACK}`
   );
+});
+
+test('populateFontSelect inserts unavailable font outside optgroups and handles empty storedName safely', () => {
+  function makeNode(tag) {
+    return {
+      tagName: tag.toUpperCase(),
+      children: [],
+      dataset: {},
+      value: '',
+      textContent: '',
+      get options() {
+        const out = [];
+        for (const c of this.children) {
+          if (c.tagName === 'OPTGROUP') out.push(...c.children);
+          else out.push(c);
+        }
+        return out;
+      },
+      appendChild(child) {
+        this.children.push(child);
+        return child;
+      },
+      insertBefore(child, ref) {
+        const idx = ref ? this.children.indexOf(ref) : -1;
+        if (idx === -1) this.children.push(child);
+        else this.children.splice(idx, 0, child);
+        return child;
+      },
+      add(child) {
+        this.children.push(child);
+      },
+    };
+  }
+  const doc = { createElement: makeNode };
+  const select = makeNode('select');
+  shared.populateFontSelect({
+    doc,
+    selectEl: select,
+    systemFonts: [{ displayName: 'Arial', fontId: 'Arial' }],
+    storedName: '',
+    storedFontId: 'Missing-PostScript-ID',
+    includeCloudFonts: true,
+    cloudFilter: 'latin',
+  });
+  // Unavailable font sits at select root right after default option, never inside <optgroup>.
+  assert.equal(select.children[0].tagName, 'OPTION');
+  assert.equal(select.children[1].tagName, 'OPTION');
+  assert.equal(select.children[1].dataset.unavailable, '1');
+  assert.equal(select.children[1].value, 'Missing-PostScript-ID');
+  assert.equal(select.children[2].tagName, 'OPTGROUP');
+  assert.equal(select.selectedIndex, 1);
+});
+
+test('resolveFrameSiteKeys ignores literal null topLocationSafeHost', () => {
+  const res = shared.resolveFrameSiteKeys({ href: 'about:blank', origin: 'null' }, [], '', 'null');
+  assert.deepEqual(res.keys, []);
+  assert.equal(res.topHost, null);
 });

@@ -808,12 +808,26 @@
         });
       }
 
-      if (ui.addExcludedForm) {
-        ui.addExcludedForm.addEventListener('submit', function (ev) {
+      function attachImeFormGuard(formEl, onValidSubmit) {
+        if (!formEl) return;
+        var composing = false;
+        var lastCompositionEndAt = -Infinity;
+        formEl.addEventListener('compositionstart', function () { composing = true; });
+        formEl.addEventListener('compositionend', function () { composing = false; lastCompositionEndAt = Date.now(); });
+        formEl.addEventListener('focusout', function () { composing = false; });
+        formEl.addEventListener('keydown', function (ev) {
+          if (ev.key === 'Enter' && (composing || ev.isComposing || ev.keyCode === 229 || Date.now() - lastCompositionEndAt < 120)) {
+            ev.preventDefault();
+          }
+        });
+        formEl.addEventListener('submit', function (ev) {
           if (ev && typeof ev.preventDefault === 'function') ev.preventDefault();
-          addExcludedHost();
+          if (composing || Date.now() - lastCompositionEndAt < 120) return;
+          onValidSubmit();
         });
       }
+
+      attachImeFormGuard(ui.addExcludedForm, addExcludedHost);
       if (ui.addExcludedBtn) ui.addExcludedBtn.addEventListener('click', addExcludedHost);
       if (ui.clearAllExcludedBtn) ui.clearAllExcludedBtn.addEventListener('click', clearAllExcludedHosts);
       if (ui.excludedSearchInput) ui.excludedSearchInput.addEventListener('input', renderExcludedList);
@@ -838,12 +852,7 @@
           }
         });
       }
-      if (ui.siteFontForm) {
-        ui.siteFontForm.addEventListener('submit', function (ev) {
-          if (ev && typeof ev.preventDefault === 'function') ev.preventDefault();
-          saveSiteFontRule();
-        });
-      }
+      attachImeFormGuard(ui.siteFontForm, saveSiteFontRule);
       if (ui.saveSiteFontBtn) ui.saveSiteFontBtn.addEventListener('click', saveSiteFontRule);
       if (ui.cancelEditSiteFontBtn) ui.cancelEditSiteFontBtn.addEventListener('click', resetSiteFontForm);
 
